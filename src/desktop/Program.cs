@@ -4,6 +4,7 @@ using System.Text.Json;
 using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("Desktop.Acceptance")]
 [assembly: InternalsVisibleTo("Desktop.Security")]
+[assembly: InternalsVisibleTo("Desktop.Navigation")]
 namespace Cyberloafing;
 
 internal static class Program

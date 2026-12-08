@@ -71,3 +71,8 @@ if((Test-Path -LiteralPath $registry) -or (Test-Path -LiteralPath (Join-Path $ta
     throw 'Production uninstall did not remove its program and preserve settings.'
 }
 Write-Output ('Production AppId installed, launched WebView2, closed normally and uninstalled. Windows '+[Environment]::OSVersion.Version)
+Run-Wizard $file @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/LANG=en','/TASKS="!desktopicon,!startmenu"',('/DIR="'+$target+'"'),('/LOG="'+(Join-Path $qa 'reinstall.log')+'"'))
+[IO.File]::WriteAllText($settings,'{"schemaVersion":1,"language":"en-US","alwaysVisible":true,"closeToTray":false,"lastMode":"home"}')
+& (Join-Path $PSScriptRoot 'installed-about.ps1') -Target $target -Uninstaller $uninstaller -TestRoot $qa
+Run-Wizard $uninstaller @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART',('/LOG="'+(Join-Path $qa 'cleanup.log')+'"'))
+if((Test-Path -LiteralPath $registry) -or !(Test-Path -LiteralPath $settings)){throw 'Second installation cleanup failed.'}

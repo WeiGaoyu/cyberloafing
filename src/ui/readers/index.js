@@ -23,7 +23,7 @@ export async function mount(root,ctx){
   stylesheet();
   const {kind,lang}=ctx, tr=translate(lang);
   if(!['novel','comic'].includes(kind))throw new TypeError('reader kind');
-  const prefs=preferences(ctx.storage,kind), shell=el('section','reader-shell');root.replaceChildren(shell);
+  const prefs=preferences(ctx.storage,kind,()=>say(tr('storage'))), shell=el('section','reader-shell');root.replaceChildren(shell);
   const isNovel=kind==='novel';
   let alive=true,turn=0,pane=null,active=null,pending=null,saveTimer,noticeTimer,busy=false;
   const sample={id:isNovel?'sample-tide-'+(lang==='zh-CN'?'zh':'en'):'sample-bottle',title:tr(isNovel?'sampleBook':'sampleComic'),kind,
@@ -47,7 +47,7 @@ export async function mount(root,ctx){
     if(immediate)write();else saveTimer=setTimeout(write,180);
   }
   function leave(){pane?.flush?.();write();pane?.dispose();pane=null;active=null;}
-  function flush(){pane?.flush?.();write();}
+  function flush(){pane?.flush?.();write();return prefs.flush();}
   const onVisibility=()=>{if(document.hidden)flush();};document.addEventListener('visibilitychange',onVisibility);
   async function prepare(item,source){
     if(!source)fail('unavailable');
@@ -173,6 +173,6 @@ export async function mount(root,ctx){
   const items=await shelf();
   const target=ctx.recentId || (prefs.read('active',false)&&prefs.read('last',null));
   if(alive&&target){const item=items?.find(s=>s.id===target);if(item)await begin(item);else if(ctx.recentId)say(tr('unavailable'));}
-  return {flush,dispose(){if(!alive)return;leave();alive=false;turn++;document.removeEventListener('visibilitychange',onVisibility);
+  return {flush,retryPending:prefs.flush,dispose(){if(!alive)return;leave();alive=false;turn++;document.removeEventListener('visibilitychange',onVisibility);
     shell.querySelector('.r-shade')?.dispatchEvent(new Event('reader-close'));clearTimeout(noticeTimer);shell.remove();}};
 }

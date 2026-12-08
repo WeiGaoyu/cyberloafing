@@ -1,101 +1,592 @@
 // SPDX-License-Identifier: Apache-2.0 | Copyright 2026 Wei Gaoyu
-import {el,icon,button,select,send,mirror,read,validUrl} from './components.js';
-import {preferencesPanel} from './settings.js';
-const labels=await (await fetch('./labels.json')).json();
-const main=document.querySelector('#main'),bar=document.querySelector('#bar'),toast=document.querySelector('#toast'),dialog=document.querySelector('#dialog');
-const editors=['document','sheet','slides','code'];
-let prefs,product,storage,drafts,moduleInstance,page='home',route,at=0,toastTimer,paused,tab='general',activeUrl='',menuFocus=false;
-const t=key=>labels[key]?.[prefs?.language==='zh-CN'?0:1]??key;
-const go=(page,recent)=>send('go',{page,recent});
-const notify=message=>{toast.textContent=String(message);clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.textContent='',3900);};
-function recent(item){
-  if(!item||!item.title||!item.kind||!item.id)return;
-  if(item.kind==='web'&&!prefs.history)return;
-  const rows=read(storage,'shell.recent',[]).filter(x=>!(x.kind===item.kind&&x.id===item.id));
-  rows.unshift({kind:item.kind,id:String(item.id).slice(0,4096),title:String(item.title).slice(0,160)});storage.setItem('shell.recent',JSON.stringify(rows.slice(0,20)));
+import {
+  el,
+  icon,
+  button,
+  select,
+  send,
+  mirror,
+  read,
+  validUrl,
+} from "./components.js";
+import { preferencesPanel } from "./settings.js";
+import { PendingSaves } from "./save-state.js";
+const pendingSaves = new PendingSaves();
+const labels = await (await fetch("./labels.json")).json();
+const main = document.querySelector("#main"),
+  bar = document.querySelector("#bar"),
+  toast = document.querySelector("#toast"),
+  dialog = document.querySelector("#dialog");
+const editors = ["document", "sheet", "slides", "code"];
+let prefs,
+  product,
+  storage,
+  drafts,
+  moduleInstance,
+  page = "home",
+  route,
+  at = 0,
+  toastTimer,
+  paused,
+  tab = "general",
+  activeUrl = "",
+  menuFocus = false;
+const t = (key) => labels[key]?.[prefs?.language === "zh-CN" ? 0 : 1] ?? key;
+const go = (page, recent) => send("go", { page, recent });
+const notify = (message) => {
+  toast.textContent = String(message);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (toast.textContent = ""), 3900);
+};
+function recent(item) {
+  if (!item || !item.title || !item.kind || !item.id) return;
+  if (item.kind === "web" && !prefs.history) return;
+  const rows = read(storage, "shell.recent", []).filter(
+    (x) => !(x.kind === item.kind && x.id === item.id),
+  );
+  rows.unshift({
+    kind: item.kind,
+    id: String(item.id).slice(0, 4096),
+    title: String(item.title).slice(0, 160),
+  });
+  storage.setItem("shell.recent", JSON.stringify(rows.slice(0, 20)));
 }
-function openItem(item){if(item.kind==='web')send('navigate',item.id);else go(item.kind,item.id);}
-function removeRecent({id,kind}){storage.setItem('shell.recent',JSON.stringify(read(storage,'shell.recent',[]).filter(item=>item.id!==id||item.kind!==kind)));}
-function sendInteraction(){send('busy',!!(menuFocus||dialog.open||main.querySelector('.r-shade')));}
-function popup(title,content,action){dialog.querySelector('h2').textContent=title;dialog.querySelector('pre').textContent=content;dialog.querySelector('footer').replaceChildren(...(action?[action]:[]),button(t('close'),()=>dialog.close()));if(!dialog.open)dialog.showModal();sendInteraction();}
-dialog.addEventListener('close',sendInteraction);
-main.addEventListener('reader-interaction',()=>queueMicrotask(sendInteraction));
-function nav(){
-  bar.replaceChildren(el('img',{src:'./mascot.png',alt:'',class:'brandIcon'}),el('span',{class:'word'},'cyberloafing'));
-  for(const key of ['home','web','novel','comic','workbench'])bar.append(button(t(key),()=>go(key==='workbench'?prefs.workbench:key),{class:'tab',icon:key,attrs:{'data-nav':key,'aria-current':(key===page||key==='workbench'&&editors.includes(page))?'page':null}}));
-  for(const k of ['settings','hide'])bar.append(button(t(k),()=>k==='hide'?send('hide'):go(k),{class:'iconbtn',icon:k,only:true,attrs:{'data-nav':k}}));
+function openItem(item) {
+  if (item.kind === "web") send("navigate", item.id);
+  else go(item.kind, item.id);
 }
-function home(){
-  const items=read(storage,'shell.recent',[]),last=items[0];const hero=el('div',{class:'hero'},el('div',{},el('h1',{},t('homeTitle')),el('p',{},last?.title??t('brandLine')),button(last?t('resumeLink'):t('openWeb'),()=>last?openItem(last):send('navigate',prefs.defaultSite),{class:'primary'})),el('img',{src:'./mascot.png',alt:''}));
-  const grid=el('div',{class:'grid'});for(const [kind,desc] of [['web','defaultWeb'],['novel','openBook'],['comic','openComic'],['workbench','openWork']])grid.append(el('button',{class:'tile',onclick:()=>go(kind==='workbench'?prefs.workbench:kind)},el('span',{class:'mark'},icon(kind)),el('span',{},el('strong',{},t(kind)),el('small',{},t(desc)))));
-  const list=el('ul',{class:'recentList'});for(const item of items.slice(0,8))list.append(el('li',{},el('button',{class:'rowbtn',onclick:()=>openItem(item)},el('span',{},item.title),el('small',{},t(item.kind)))));
-  return el('div',{class:'scroll'},el('div',{class:'pad'},hero,grid,el('h2',{class:'section'},t('recent')),items.length?list:el('p',{class:'hint'},t('emptyRecent'))));
+function removeRecent({ id, kind }) {
+  storage.setItem(
+    "shell.recent",
+    JSON.stringify(
+      read(storage, "shell.recent", []).filter(
+        (item) => item.id !== id || item.kind !== kind,
+      ),
+    ),
+  );
 }
-function siteValue(url){try{const h=new URL(url).hostname;return prefs.sites.find(s=>{const a=new URL(s.url).hostname.replace(/^www\./,'');return h===a||h.endsWith('.'+a);})?.url??'';}catch{return '';}}
-function web(){
-  const form=el('form',{class:'toolbar',id:'webnav'}),url=activeUrl||prefs.url;
-  const sites=select([['',t('custom')],...prefs.sites.map(s=>[s.url,s.name])],siteValue(url),v=>{if(v)send('navigate',v);},t('sites'));sites.id='sites';
-  const address=el('input',{id:'address',type:'text',inputmode:'url','aria-label':t('address'),value:url,style:'min-width:25px;flex:1',autocomplete:'off',spellcheck:'false'});
-  function navigate(){let v=address.value.trim();if(!/^[a-z][\w+.-]*:/i.test(v))v='https://'+v;const u=validUrl(v);if(u)send('navigate',u);else notify(t('invalidUrl'));}
-  form.onsubmit=e=>{e.preventDefault();navigate();};
-  form.append(sites,...['back','forward','reload'].map(k=>button(t(k),()=>send('webAction',k),{class:'iconbtn secondary',icon:k,only:true})),address,button(t('go'),navigate,{class:'iconbtn',icon:'go',only:true}),button(t('more'),()=>go('webtools'),{class:'iconbtn',icon:'more',only:true}));
-  return [form,el('div',{class:'pad muted'},t('emptyPage'))];
+function sendInteraction() {
+  send("busy", !!(menuFocus || dialog.open || main.querySelector(".r-shade")));
 }
-function webTools(){
-  const url=activeUrl||prefs.url;const host=new URL(url).hostname;const layout=prefs.siteLayouts[host]||prefs;
-  const favorites=read(storage,'shell.favorites',[]);
-  const zoom=el('input',{type:'number',min:25,max:300,value:layout.zoom,'aria-label':t('zoom')});const width=el('input',{type:'number',min:0,max:3600,value:layout.pageWidth,'aria-label':t('pageWidth')});
-  const apply=()=>{send('siteLayout',{zoom:Number(zoom.value),pageWidth:Number(width.value)});notify(t('siteSaved'));};
-  const body=el('div',{class:'pad'},el('h2',{},t('webtools')),el('p',{class:'hint'},host),el('div',{class:'actions'},button(t('restore'),()=>go('web'),{class:'primary'}),...['back','forward','reload','find','copy','external'].map(k=>button(t(k),()=>send('webAction',k)))),el('label',{class:'field'},t('zoom'),zoom),el('label',{class:'field'},t('pageWidth'),width),el('div',{class:'actions'},button(t('apply'),apply),button(t('resetZoom'),()=>{zoom.value=100;apply();})),el('h3',{class:'section'},t('favorites')));
-  const refresh=()=>{main.replaceChildren(webTools());};
-  body.append(button(t('fav'),()=>{if(!favorites.includes(url)){storage.setItem('shell.favorites',JSON.stringify([url,...favorites].slice(0,150)));refresh();}}));
-  if(!favorites.length)body.append(el('p',{class:'hint'},t('noFavorites')));
-  for(const f of favorites)body.append(el('div',{class:'siteRow'},button(f,()=>send('navigate',f)),button(t('remove'),()=>{storage.setItem('shell.favorites',JSON.stringify(favorites.filter(v=>v!==f)));refresh();})));
-  return el('div',{class:'scroll'},body);
+function popup(title, content, action) {
+  dialog.querySelector("h2").textContent = title;
+  dialog.querySelector("pre").textContent = content;
+  dialog.querySelector("footer").replaceChildren(
+    ...(action ? [action] : []),
+    button(t("close"), () => dialog.close()),
+  );
+  if (!dialog.open) dialog.showModal();
+  sendInteraction();
 }
-function about(){
-  const verified=!!product.repository;
-  const repo=button(t('repository'),()=>send('repository'),{icon:'repository',attrs:{disabled:!verified},class:'rowbtn'});
-  return el('div',{class:'scroll'},el('div',{class:'pad'},el('div',{class:'aboutHead'},el('img',{src:'./mascot.png',alt:''}),el('div',{},el('h1',{},product.name+' '+product.displayVersion),el('p',{},product.author),repo)),el('p',{},t('brandLine')),el('p',{class:'hint'},t('build')+' '+product.version+' · '+t('unsigned')),verified?null:el('p',{class:'hint'},t('unpublished')),el('div',{class:'actions'},button(t('updates'),()=>send('updates'),{attrs:{disabled:!verified}}),button(t('releases'),()=>send('releases'),{attrs:{disabled:!verified}})),el('h2',{class:'section'},t('license')),el('div',{class:'actions'},...['LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','ASSET_LICENSES.md'].map(k=>button(k,()=>send('license',k)))),el('h2',{class:'section'},t('privacy')),el('p',{class:'hint'},t('privacyNote')),el('div',{class:'actions'},button(t('folder'),()=>send('folder')),button(t('uninstall'),()=>send('uninstall')))));
+dialog.addEventListener("close", sendInteraction);
+main.addEventListener("reader-interaction", () =>
+  queueMicrotask(sendInteraction),
+);
+function nav() {
+  bar.replaceChildren(
+    el("img", { src: "./mascot.png", alt: "", class: "brandIcon" }),
+    el("span", { class: "word" }, "cyberloafing"),
+  );
+  for (const key of ["home", "web", "novel", "comic", "workbench"])
+    bar.append(
+      button(t(key), () => go(key === "workbench" ? prefs.workbench : key), {
+        class: "tab",
+        icon: key,
+        attrs: {
+          "data-nav": key,
+          "aria-current":
+            key === page || (key === "workbench" && editors.includes(page))
+              ? "page"
+              : null,
+        },
+      }),
+    );
+  for (const k of ["settings", "hide"])
+    bar.append(
+      button(t(k), () => (k === "hide" ? send("hide") : go(k)), {
+        class: "iconbtn",
+        icon: k,
+        only: true,
+        attrs: { "data-nav": k },
+      }),
+    );
 }
-function settings(){
-  return preferencesPanel({prefs,paused,t,tab,notify,onTab:key=>{if(key==='about')go('about');else{tab=key;redrawSettings();}},set:(key,value)=>{prefs[key]=value;send('prefs',prefs);},clear:()=>{storage.setItem('shell.recent',JSON.stringify(read(storage,'shell.recent',[]).filter(r=>r.kind!=='web')));send('clearHistory');}});
+function home() {
+  const items = read(storage, "shell.recent", []),
+    last = items[0];
+  const hero = el(
+    "div",
+    { class: "hero" },
+    el(
+      "div",
+      {},
+      el("h1", {}, t("homeTitle")),
+      el("p", {}, last?.title ?? t("brandLine")),
+      button(
+        last ? t("resumeLink") : t("openWeb"),
+        () => (last ? openItem(last) : send("navigate", prefs.defaultSite)),
+        { class: "primary" },
+      ),
+    ),
+    el("img", { src: "./mascot.png", alt: "" }),
+  );
+  const grid = el("div", { class: "grid" });
+  for (const [kind, desc] of [
+    ["web", "defaultWeb"],
+    ["novel", "openBook"],
+    ["comic", "openComic"],
+    ["workbench", "openWork"],
+  ])
+    grid.append(
+      el(
+        "button",
+        {
+          class: "tile",
+          onclick: () => go(kind === "workbench" ? prefs.workbench : kind),
+        },
+        el("span", { class: "mark" }, icon(kind)),
+        el("span", {}, el("strong", {}, t(kind)), el("small", {}, t(desc))),
+      ),
+    );
+  const list = el("ul", { class: "recentList" });
+  for (const item of items.slice(0, 8))
+    list.append(
+      el(
+        "li",
+        {},
+        el(
+          "button",
+          { class: "rowbtn", onclick: () => openItem(item) },
+          el("span", {}, item.title),
+          el("small", {}, t(item.kind)),
+        ),
+      ),
+    );
+  return el(
+    "div",
+    { class: "scroll" },
+    el(
+      "div",
+      { class: "pad" },
+      hero,
+      grid,
+      el("h2", { class: "section" }, t("recent")),
+      items.length ? list : el("p", { class: "hint" }, t("emptyRecent")),
+    ),
+  );
 }
-function redrawSettings(){const y=main.querySelector('.fields')?.scrollTop||0;main.replaceChildren(settings());main.querySelector('.fields').scrollTop=y;}
-async function render(msg){
-  const turn=++at;const old=moduleInstance;moduleInstance=null;old?.flush?.();old?.dispose?.();
-  page=msg.page;route=msg;nav();main.replaceChildren();
-  if(page==='home')main.append(home());
-  else if(page==='web')main.append(...web());
-  else if(page==='settings')main.append(settings());
-  else if(page==='about')main.append(about());
-  else if(page==='webtools')main.append(webTools());
-  else {
-    const isEditor=editors.includes(page);
-    if(isEditor){const tools=el('div',{class:'toolbar'},select(editors.map(k=>[k,t(k)]),page,go,t('editors')),el('span',{class:'fill'}),button(t('restore'),()=>send('restore'),{class:'rowbtn',icon:'restore',attrs:{style:'width:auto;margin:0','data-act':'restore'}}));main.append(tools);}
-    const root=el('section',{class:'module','aria-label':t(page)});main.append(root);
-    try {const mod=await (isEditor?import('./workbench/index.js'):import('./readers/index.js'));if(turn!==at)return;
-      const instance=await mod.mount(root,{kind:page,lang:prefs.language,t,storage:isEditor?drafts:storage,notify,onRecent:recent,onRemoveRecent:removeRecent,recentId:msg.recentId??undefined});
-      if(turn!==at){instance?.dispose?.();return;}moduleInstance=instance;
-      if(isEditor)recent({id:page,kind:page,title:t(page)});
-    }catch(err){if(turn===at){root.replaceChildren(el('p',{class:'pad'},t('actionError')));console.error('module',err.name);}}
+function siteValue(url) {
+  try {
+    const h = new URL(url).hostname;
+    return (
+      prefs.sites.find((s) => {
+        const a = new URL(s.url).hostname.replace(/^www\./, "");
+        return h === a || h.endsWith("." + a);
+      })?.url ?? ""
+    );
+  } catch {
+    return "";
   }
-  if(turn===at)send('ready',{token:msg.token,header:Math.ceil(document.querySelector('#webnav')?.getBoundingClientRect().bottom||52)});
 }
-window.cyberFlush=(ack=false)=>{const ok=moduleInstance?.flush?.()!==false;if(ack)send('flushed',ok);};
-window.addEventListener('pagehide',()=>window.cyberFlush());
-window.addEventListener('resize',()=>{const nav=document.querySelector('#webnav');if(nav)send('header',Math.ceil(nav.getBoundingClientRect().bottom));});
-document.addEventListener('pointerdown',e=>{if(e.target.closest('select,input[type=file]')){menuFocus=true;send('busy',true);}},true);
-document.addEventListener('click',e=>{if(e.target.matches('input[type=file]')){menuFocus=true;send('busy',true);}},true);
-for(const event of ['change','cancel','focusout','keyup'])document.addEventListener(event,()=>{if(menuFocus){menuFocus=false;sendInteraction();}},true);
-window.addEventListener('focus',()=>{if(menuFocus)setTimeout(()=>{menuFocus=false;sendInteraction();},200);});
-window.chrome.webview.addEventListener('message',async ({data:m})=>{
-  if(m.type==='init'){prefs=m.prefs;product=m.product;activeUrl=prefs.url;paused=m.paused;storage=mirror('ui',m.ui);drafts=mirror('draft',m.drafts);document.documentElement.lang=prefs.language;}
-  else if(m.type==='route')await render(m);
-  else if(m.type==='prefs'){const old=prefs.language;prefs=m.prefs;paused=m.paused;document.documentElement.lang=prefs.language;nav();if(page==='settings')redrawSettings();else if(old!==prefs.language&&route)await render(route);}
-  else if(m.type==='url'){activeUrl=m.url;prefs.url=m.url;const a=document.querySelector('#address'),s=document.querySelector('#sites');if(a&&document.activeElement!==a)a.value=m.url;if(s)s.value=siteValue(m.url);if(prefs.history)recent({kind:'web',id:m.url,title:new URL(m.url).hostname+new URL(m.url).pathname});}
-  else if(m.type==='notice')notify(t(m.key));else if(m.type==='legal')popup(m.title,m.content);
-  else if(m.type==='importHint')notify(t('readingImportHint'));
-  else if(m.type==='update')popup(t(m.newer?'newRelease':'upToDate')+' '+m.tag,m.notes,button(t('releases'),()=>send('releases')));
+function web() {
+  const form = el("form", { class: "toolbar", id: "webnav" }),
+    url = activeUrl || prefs.url;
+  const sites = select(
+    [["", t("custom")], ...prefs.sites.map((s) => [s.url, s.name])],
+    siteValue(url),
+    (v) => {
+      if (v) send("navigate", v);
+    },
+    t("sites"),
+  );
+  sites.id = "sites";
+  const address = el("input", {
+    id: "address",
+    type: "text",
+    inputmode: "url",
+    "aria-label": t("address"),
+    value: url,
+    style: "min-width:25px;flex:1",
+    autocomplete: "off",
+    spellcheck: "false",
+  });
+  let editing = false;
+  address.addEventListener("input", () => { editing = true; });
+  address.addEventListener("blur", () => { if (!editing && activeUrl) address.value = activeUrl; });
+  function navigate() {
+    let v = address.value.trim();
+    if (!/^[a-z][\w+.-]*:/i.test(v)) v = "https://" + v;
+    const u = validUrl(v);
+    if (u) { editing = false; address.value = u; send("navigate", u); }
+    else notify(t("invalidUrl"));
+  }
+  form.onsubmit = (e) => {
+    e.preventDefault();
+    navigate();
+  };
+  form.append(
+    sites,
+    ...["back", "forward", "reload"].map((k) =>
+      button(t(k), () => send("webAction", k), {
+        class: "iconbtn secondary",
+        icon: k,
+        only: true,
+      }),
+    ),
+    address,
+    button(t("go"), navigate, { class: "iconbtn", icon: "go", only: true }),
+    button(t("more"), () => go("webtools"), {
+      class: "iconbtn",
+      icon: "more",
+      only: true,
+    }),
+  );
+  return [form, el("div", { class: "pad muted" }, t("emptyPage"))];
+}
+function webTools() {
+  const url = activeUrl || prefs.url;
+  const host = new URL(url).hostname;
+  const layout = prefs.siteLayouts[host] || prefs;
+  const favorites = read(storage, "shell.favorites", []);
+  const zoom = el("input", {
+    type: "number",
+    min: 25,
+    max: 300,
+    value: layout.zoom,
+    "aria-label": t("zoom"),
+  });
+  const width = el("input", {
+    type: "number",
+    min: 0,
+    max: 3600,
+    value: layout.pageWidth,
+    "aria-label": t("pageWidth"),
+  });
+  const apply = () => {
+    send("siteLayout", {
+      zoom: Number(zoom.value),
+      pageWidth: Number(width.value),
+    });
+    notify(t("siteSaved"));
+  };
+  const body = el(
+    "div",
+    { class: "pad" },
+    el("h2", {}, t("webtools")),
+    el("p", { class: "hint" }, host),
+    el(
+      "div",
+      { class: "actions" },
+      button(t("restore"), () => go("web"), { class: "primary" }),
+      ...["back", "forward", "reload", "find", "copy", "external"].map((k) =>
+        button(t(k), () => send("webAction", k)),
+      ),
+    ),
+    el("label", { class: "field" }, t("zoom"), zoom),
+    el("label", { class: "field" }, t("pageWidth"), width),
+    el(
+      "div",
+      { class: "actions" },
+      button(t("apply"), apply),
+      button(t("resetZoom"), () => {
+        zoom.value = 100;
+        apply();
+      }),
+    ),
+    el("h3", { class: "section" }, t("favorites")),
+  );
+  const refresh = () => {
+    main.replaceChildren(webTools());
+  };
+  body.append(
+    button(t("fav"), () => {
+      if (!favorites.includes(url)) {
+        storage.setItem(
+          "shell.favorites",
+          JSON.stringify([url, ...favorites].slice(0, 150)),
+        );
+        refresh();
+      }
+    }),
+  );
+  if (!favorites.length)
+    body.append(el("p", { class: "hint" }, t("noFavorites")));
+  for (const f of favorites)
+    body.append(
+      el(
+        "div",
+        { class: "siteRow" },
+        button(f, () => send("navigate", f)),
+        button(t("remove"), () => {
+          storage.setItem(
+            "shell.favorites",
+            JSON.stringify(favorites.filter((v) => v !== f)),
+          );
+          refresh();
+        }),
+      ),
+    );
+  return el("div", { class: "scroll" }, body);
+}
+function about() {
+  const verified = !!product.repository;
+  const repo = button(t("repository"), () => send("repository"), {
+    icon: "repository",
+    attrs: { disabled: !verified },
+    class: "rowbtn",
+  });
+  return el(
+    "div",
+    { class: "scroll" },
+    el(
+      "div",
+      { class: "pad" },
+      el(
+        "div",
+        { class: "aboutHead" },
+        el("img", { src: "./mascot.png", alt: "" }),
+        el(
+          "div",
+          {},
+          el("h1", {}, product.name + " " + product.displayVersion),
+          el("p", {}, product.author),
+          repo,
+        ),
+      ),
+      el("p", {}, t("brandLine")),
+      el(
+        "p",
+        { class: "hint" },
+        t("build") + " " + product.version + " · " + t("unsigned"),
+      ),
+      verified ? null : el("p", { class: "hint" }, t("unpublished")),
+      el(
+        "div",
+        { class: "actions" },
+        button(t("updates"), () => send("updates"), {
+          attrs: { disabled: !verified },
+        }),
+        button(t("releases"), () => send("releases"), {
+          attrs: { disabled: !verified },
+        }),
+      ),
+      el("h2", { class: "section" }, t("license")),
+      el(
+        "div",
+        { class: "actions" },
+        ...[
+          "LICENSE",
+          "NOTICE",
+          "THIRD_PARTY_NOTICES.md",
+          "ASSET_LICENSES.md",
+        ].map((k) => button(k, () => send("license", k))),
+      ),
+      el("h2", { class: "section" }, t("privacy")),
+      el("p", { class: "hint" }, t("privacyNote")),
+      el(
+        "div",
+        { class: "actions" },
+        button(t("folder"), () => send("folder")),
+        button(t("uninstall"), () => send("uninstall")),
+      ),
+    ),
+  );
+}
+function settings() {
+  return preferencesPanel({
+    prefs,
+    paused,
+    t,
+    tab,
+    notify,
+    onTab: (key) => {
+      if (key === "about") go("about");
+      else {
+        tab = key;
+        redrawSettings();
+      }
+    },
+    set: (key, value) => {
+      prefs[key] = value;
+      send("prefs", prefs);
+    },
+    clear: () => {
+      storage.setItem(
+        "shell.recent",
+        JSON.stringify(
+          read(storage, "shell.recent", []).filter((r) => r.kind !== "web"),
+        ),
+      );
+      send("clearHistory");
+    },
+  });
+}
+function redrawSettings() {
+  const y = main.querySelector(".fields")?.scrollTop || 0;
+  main.replaceChildren(settings());
+  main.querySelector(".fields").scrollTop = y;
+}
+async function render(msg) {
+  const turn = ++at;
+  const old = moduleInstance;
+  moduleInstance = null;
+  pendingSaves.flushActive(page, old);
+  old?.dispose?.();
+  page = msg.page;
+  document.body.dataset.page = page;
+  route = msg;
+  nav();
+  main.replaceChildren();
+  if (page === "home") main.append(home());
+  else if (page === "web") main.append(...web());
+  else if (page === "settings") main.append(settings());
+  else if (page === "about") main.append(about());
+  else if (page === "webtools") main.append(webTools());
+  else {
+    const isEditor = editors.includes(page);
+    if (isEditor) {
+      const tools = el(
+        "div",
+        { class: "toolbar" },
+        select(
+          editors.map((k) => [k, t(k)]),
+          page,
+          go,
+          t("editors"),
+        ),
+        el("span", { class: "fill" }),
+        button(t("restore"), () => send("restore"), {
+          class: "rowbtn",
+          icon: "restore",
+          attrs: { style: "width:auto;margin:0", "data-act": "restore" },
+        }),
+      );
+      main.append(tools);
+    }
+    const root = el("section", { class: "module", "aria-label": t(page) });
+    main.append(root);
+    try {
+      const mod = await (isEditor
+        ? import("./workbench/index.js")
+        : import("./readers/index.js"));
+      if (turn !== at) return;
+      const instance = await mod.mount(root, {
+        kind: page,
+        lang: prefs.language,
+        t,
+        storage: isEditor ? drafts : storage,
+        notify,
+        onRecent: recent,
+        onRemoveRecent: removeRecent,
+        recentId: msg.recentId ?? undefined,
+      });
+      if (turn !== at) {
+        instance?.dispose?.();
+        return;
+      }
+      moduleInstance = instance;
+      if (isEditor) recent({ id: page, kind: page, title: t(page) });
+    } catch (err) {
+      if (turn === at) {
+        root.replaceChildren(el("p", { class: "pad" }, t("actionError")));
+        console.error("module", err.name);
+      }
+    }
+  }
+  if (turn === at)
+    send("ready", {
+      token: msg.token,
+      header: Math.ceil(
+        document.querySelector("#webnav")?.getBoundingClientRect().bottom || 52,
+      ),
+    });
+}
+window.cyberFlush = (ack = false) => {
+  const ok = pendingSaves.flushAll(page, moduleInstance);
+  if (ack) send("flushed", ok);
+};
+window.addEventListener("pagehide", () => window.cyberFlush());
+window.addEventListener("resize", () => {
+  const nav = document.querySelector("#webnav");
+  if (nav) send("header", Math.ceil(nav.getBoundingClientRect().bottom));
 });
-send('hello');
+document.addEventListener(
+  "pointerdown",
+  (e) => {
+    if (e.target.closest("select,input[type=file]")) {
+      menuFocus = true;
+      send("busy", true);
+    }
+  },
+  true,
+);
+document.addEventListener(
+  "click",
+  (e) => {
+    if (e.target.matches("input[type=file]")) {
+      menuFocus = true;
+      send("busy", true);
+    }
+  },
+  true,
+);
+for (const event of ["change", "cancel", "focusout", "keyup"])
+  document.addEventListener(
+    event,
+    () => {
+      if (menuFocus) {
+        menuFocus = false;
+        sendInteraction();
+      }
+    },
+    true,
+  );
+window.addEventListener("focus", () => {
+  if (menuFocus)
+    setTimeout(() => {
+      menuFocus = false;
+      sendInteraction();
+    }, 200);
+});
+window.chrome.webview.addEventListener("message", async ({ data: m }) => {
+  if (m.type === "init") {
+    prefs = m.prefs;
+    product = m.product;
+    activeUrl = prefs.url;
+    paused = m.paused;
+    storage = mirror("ui", m.ui);
+    drafts = mirror("draft", m.drafts);
+    document.documentElement.lang = prefs.language;
+  } else if (m.type === "route") await render(m);
+  else if (m.type === "prefs") {
+    const old = prefs.language;
+    prefs = m.prefs;
+    paused = m.paused;
+    document.documentElement.lang = prefs.language;
+    nav();
+    if (page === "settings") redrawSettings();
+    else if (old !== prefs.language && route) await render(route);
+  } else if (m.type === "url") {
+    activeUrl = m.url;
+    prefs.url = m.url;
+    const a = document.querySelector("#address"),
+      s = document.querySelector("#sites");
+    if (a && document.activeElement !== a) a.value = m.url;
+    if (s) s.value = siteValue(m.url);
+    if (prefs.history)
+      recent({
+        kind: "web",
+        id: m.url,
+        title: new URL(m.url).hostname + new URL(m.url).pathname,
+      });
+  } else if (m.type === "notice") notify(t(m.key));
+  else if (m.type === "legal") popup(m.title, m.content);
+  else if (m.type === "importHint") notify(t("readingImportHint"));
+  else if (m.type === "update")
+    popup(
+      t(m.newer ? "newRelease" : "upToDate") + " " + m.tag,
+      m.notes,
+      button(t("releases"), () => send("releases")),
+    );
+});
+send("hello");

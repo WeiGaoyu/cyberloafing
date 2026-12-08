@@ -1,19 +1,64 @@
 /* SPDX-License-Identifier: Apache-2.0 | Copyright 2026 Wei Gaoyu */
-@media(max-width:365px) {
-  #bar { min-height:34px;height:34px;gap:1px; }
-  #bar .word { display:none; }
-  #bar .brandIcon { margin-right:auto;width:19px;height:19px; }
-  #bar .tab,#bar .iconbtn { min-height:26px;min-width:25px;padding:3px; }
-  .toolbar { padding:2px 4px; }
-  .toolbar select,.toolbar button,.toolbar input { min-height:26px; }
-  .module { min-width:0; }
-  .hero img { height:48px; }
+@media (max-width: 365px) {
+  #bar {
+    min-height: 34px;
+    height: 34px;
+    gap: 1px;
+  }
+  #bar .word {
+    display: none;
+  }
+  #bar .brandIcon {
+    margin-right: auto;
+    width: 19px;
+    height: 19px;
+  }
+  #bar .tab,
+  #bar .iconbtn {
+    min-height: 26px;
+    min-width: 25px;
+    padding: 3px;
+  }
+  .toolbar {
+    padding: 2px 4px;
+  }
+  .toolbar select,
+  .toolbar button,
+  .toolbar input {
+    min-height: 26px;
+  }
+  .module {
+    min-width: 0;
+  }
+  .hero img {
+    height: 48px;
+  }
 }
-@media(max-height:220px) {
-  #bar { min-height:32px;height:32px; }
-  .toolbar { padding-block:1px; }
-  .toolbar :is(input,select,button) { min-height:24px; }
-  .wb-toolbar,.wb-status { flex-shrink:0; }
-  .cl-wb.wb-code .wb-toolbar { min-height:23px; }
-  .hero img{height:44px}
+@media (max-height: 220px) {
+  #bar {
+    min-height: 32px;
+    height: 32px;
+  }
+  .toolbar {
+    padding-block: 1px;
+  }
+  .toolbar :is(input, select, button) {
+    min-height: 24px;
+  }
+  .wb-toolbar,
+  .wb-status {
+    flex-shrink: 0;
+  }
+  .cl-wb.wb-code .wb-toolbar {
+    min-height: 23px;
+  }
+  .hero img {
+    height: 44px;
+  }
+}
+body[data-page="web"] #toast {
+  top: 2px;
+  bottom: auto;
+  max-height: 39px;
+  overflow: auto;
 }

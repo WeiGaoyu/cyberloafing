@@ -307,8 +307,8 @@
     "Default workspace"
   ],
   "lockHelp": [
-    "锁定后可持续编辑。点击“恢复原内容”或按 Ctrl+Alt+W 返回。自动锁定时另可移入窗口右上角的小热点返回。",
-    "Edit while locked. Use Return to content or Ctrl+Alt+W. After an automatic lock, the small upper-right window hotspot also returns."
+    "锁定后可持续编辑。点击“恢复原内容”或按 {shortcut} 返回。自动锁定时也可将鼠标移入窗口右上角的小热点返回。",
+    "Edit while locked. Choose Return to content or press {shortcut}. After an automatic lock, moving into the small upper-right window hotspot also restores your content."
   ],
   "resume": [
     "自动续播由应用暂停的媒体",

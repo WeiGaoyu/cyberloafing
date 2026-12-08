@@ -9,6 +9,11 @@ static void Check(bool value, string name)
 }
 
 RegisteredUninstaller.VerifySyntax();
+if (args is ["--installed-about-ui"])
+{
+    InstalledAbout.Verify();
+    return;
+}
 if (args is ["--installed-uninstaller", var expectedUninstaller])
 {
     RegisteredUninstaller.VerifyInstalled(expectedUninstaller);

@@ -1,6 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Wei Gaoyu
-import {fail} from './archive.js';
 let dbPromise;
 function database() {
   if(!dbPromise) dbPromise=new Promise((resolve,reject)=>{
@@ -55,13 +54,26 @@ export async function contentId(source){
   }else parts.push(await blobDigest(source.file));
   return 'r1-'+await hash(encoder.encode(JSON.stringify(parts)));
 }
-export function preferences(storage,kind) {
+const retries=new WeakMap();
+export function preferences(storage,kind,onError=()=>{}) {
   const prefix='reader.v1.'+kind+'.';
+  if(!retries.has(storage))retries.set(storage,{pending:new Map(),warned:false});
+  const retry=retries.get(storage);
   const read=(name,fallback={})=>{
-    try { return JSON.parse(storage.getItem(prefix+name)) ?? fallback; } catch {return fallback;}
+    const key=prefix+name;
+    try { return JSON.parse(retry.pending.has(key)?retry.pending.get(key):storage.getItem(key)) ?? fallback; } catch {return fallback;}
   };
-  function write(name,value) {
-    try {storage.setItem(prefix+name, JSON.stringify(value));} catch {fail('storage');}
+  function commit(key){
+    const value=retry.pending.get(key);
+    try {
+      if(value===null)storage.removeItem(key);else storage.setItem(key,value);
+      retry.pending.delete(key);if(!retry.pending.size)retry.warned=false;return true;
+    }catch{
+      if(!retry.warned){retry.warned=true;onError();}
+      return false;
+    }
   }
-  return {read,write,remove:name=>storage.removeItem(prefix+name)};
+  function stage(name,value){const key=prefix+name;retry.pending.set(key,value);return commit(key);}
+  return {read,write:(name,value)=>stage(name,JSON.stringify(value)),remove:name=>stage(name,null),
+    flush:()=>{for(const key of retry.pending.keys())commit(key);return retry.pending.size===0;}};
 }

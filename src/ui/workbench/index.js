@@ -94,6 +94,7 @@ export async function mount(root, options) {
   document.addEventListener('visibilitychange', onHide);
   return {
     flush,
+    retryPending: () => draft.flush(),
     dispose() {
       flush();
       api.dispose?.();

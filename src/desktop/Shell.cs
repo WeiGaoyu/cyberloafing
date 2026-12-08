@@ -56,7 +56,12 @@ internal sealed partial class Shell : Form
         tray.Text = Text;
         tray.ContextMenuStrip = menu;
         tray.DoubleClick += (_, _) => RestoreExplicit();
-        menu.Opening += (_, _) => { grace = Environment.TickCount64 + 250; BuildMenu(); };
+        menu.Opening += (_, args) =>
+        {
+            grace = Environment.TickCount64 + 250;
+            BuildMenu();
+            args.Cancel = menu.Items.Count == 0;
+        };
         menu.Closed += (_, _) => grace = Environment.TickCount64 + 250;
         Shown += async (_, _) => { await StartPanel(); };
         Resize += (_, _) => { LayoutRemote(); SaveBounds(); };
