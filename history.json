@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "repository": "WeiGaoyu/cyberloafing",
+  "samples": [
+    {
+      "date": "2026-12-08",
+      "at": "2026-12-08T07:53:01.100Z",
+      "repository": "WeiGaoyu/cyberloafing",
+      "success": true,
+      "stars": 0,
+      "forks": 0,
+      "downloads": 0,
+      "assets": []
+    }
+  ],
+  "status": {
+    "success": true,
+    "attemptedAt": "2026-12-08T07:53:01.100Z",
+    "lastSuccess": "2026-12-08T07:53:01.100Z"
+  }
+}
