@@ -10,6 +10,7 @@ function decode(bytes,label) {
   return value.replace(/\r\n?/g,'\n');
 }
 export function decodeTxt(bytes,requested='auto') {
+  if(!bytes.length)fail('empty');
   if (bytes.length > limits.text) fail('tooLarge');
   if (requested !== 'auto') {
     if (!['utf-8','gb18030','big5','utf-16le','utf-16be','windows-1252'].includes(requested)) fail('encoding');

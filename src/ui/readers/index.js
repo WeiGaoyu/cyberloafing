@@ -125,6 +125,7 @@ export async function mount(root,ctx){
     box.append(el('p','',tr('confirmRemove')),button(tr('remove'),async()=>{
       try{await deleteBook(item.id);prefs.remove('progress.'+item.id);prefs.remove('marks.'+item.id);
         if(prefs.read('last',null)===item.id)prefs.remove('last');
+        ctx.onRemoveRecent?.({id:item.id,kind});
         close();shelf(true);
       }catch(e){problem(e);}
     }));

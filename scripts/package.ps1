@@ -51,6 +51,7 @@ try {
     $app = Join-Path $payload 'cyberloafing.exe'
     if (!(Test-Path -LiteralPath $app -PathType Leaf)) { throw 'Missing published application.' }
     if (!$Fixture -and (Get-Item -LiteralPath $app).VersionInfo.FileVersion -ne ($product.version+'.0')) { throw 'Application file version conflicts with product.json.' }
+    Copy-Item -LiteralPath (Join-Path $root 'product.json') -Destination (Join-Path $payload 'product.json') -Force
     $legal = @('LICENSE','NOTICE','THIRD_PARTY_NOTICES.md','ASSET_LICENSES.md')
     foreach ($name in $legal) {
         $from = Join-Path $root $name
@@ -113,7 +114,7 @@ Web visits and manual update checks use the network. Respect content rights and 
     [IO.File]::WriteAllLines((Join-Path $bundle 'staged-files.iss'),[string[]]$stagedEntries,$utf8Bom)
     $helper = Join-Path $bundle 'maintenance.exe'
     $csc = Join-Path $env:WINDIR 'Microsoft.NET/Framework64/v4.0.30319/csc.exe'
-    $sources = @(Join-Path $root 'packaging/Maintenance.cs'; Join-Path $root 'packaging/Migration.cs')
+    $sources = @(Join-Path $root 'packaging/Maintenance.cs'; Join-Path $root 'packaging/Migration.cs'; Join-Path $root 'packaging/Shortcut.cs')
     $compileArgs = @('/nologo','/target:exe','/platform:x64','/langversion:5','/optimize+','/reference:System.Web.Extensions.dll',"/out:$helper")
     if ($QaSession -ne [guid]::Empty) { $compileArgs += '/define:QA' }
     & $csc @compileArgs @sources

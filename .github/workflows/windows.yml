@@ -27,6 +27,8 @@ jobs:
         run: |
           dotnet run --project tests/desktop/DesktopTests.csproj -c Release
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/security/Desktop.Security.csproj -c Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           node --test tests/media/media.test.cjs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Reader and workbench tests
@@ -34,17 +36,27 @@ jobs:
           $tests = @(Get-ChildItem tests/readers,tests/workbench -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]node_modules[\\/]' -and $_.Name -match '\.test\.(mjs|cjs|js)$' } | ForEach-Object FullName)
           if ($tests.Count -gt 0) { node --test @tests; exit $LASTEXITCODE }
       - name: Build self-contained desktop and package
+        id: package
         run: ./scripts/build.ps1
       - name: WebView2 render and media probe
+        timeout-minutes: 4
         run: dotnet run --project tests/render-probe/RenderProbe.csproj -c Release -- artifacts/render-probe
       - name: Exercise production payload with isolated installer identity
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         run: ./tests/distribution/installer.ps1 -PublishDirectory artifacts/publish
+      - name: Launch the installed production executable on the disposable runner
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
+        timeout-minutes: 6
+        run: ./tests/distribution/production-smoke.ps1
       - name: Verify tag and release asset hashes
+        id: verify
+        if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         run: |
           $meta = Get-Content product.json -Raw | ConvertFrom-Json
           if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -cne ('v'+$meta.version)) { throw 'Tag disagrees with the product version.' }
           ./scripts/verify-release.ps1
       - name: Archive Windows release candidates
+        if: ${{ !cancelled() && steps.verify.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: cyberloafing-windows-x64
@@ -52,3 +64,13 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Save isolated installer diagnostics on failure
+        if: ${{ failure() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: installer-qa-diagnostics
+          path: |
+            artifacts/installer-qa/**/logs/*.log
+            artifacts/installer-qa/**/relocation.json
+          if-no-files-found: ignore
+          retention-days: 7

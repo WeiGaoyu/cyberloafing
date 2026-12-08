@@ -61,7 +61,7 @@ export async function bitmapFor(blob) {
   if(!blob || blob.size>limits.entry) fail('imageLimit');
   const header=new Uint8Array(await blob.slice(0,1024*1024).arrayBuffer());
   const {width,height,type}=inspectImage(header);
-  const scale=Math.min(1,Math.sqrt(targetPixels/(width*height)));
+  const scale=Math.min(1,Math.sqrt(targetPixels/(width*height)),8192/Math.max(width,height));
   const opts={imageOrientation:'from-image'};
   if(scale<1) opts.resizeWidth=Math.max(1,Math.round(width*scale));
   let bitmap;

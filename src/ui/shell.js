@@ -15,6 +15,7 @@ function recent(item){
   rows.unshift({kind:item.kind,id:String(item.id).slice(0,4096),title:String(item.title).slice(0,160)});storage.setItem('shell.recent',JSON.stringify(rows.slice(0,20)));
 }
 function openItem(item){if(item.kind==='web')send('navigate',item.id);else go(item.kind,item.id);}
+function removeRecent({id,kind}){storage.setItem('shell.recent',JSON.stringify(read(storage,'shell.recent',[]).filter(item=>item.id!==id||item.kind!==kind)));}
 function sendInteraction(){send('busy',!!(menuFocus||dialog.open||main.querySelector('.r-shade')));}
 function popup(title,content,action){dialog.querySelector('h2').textContent=title;dialog.querySelector('pre').textContent=content;dialog.querySelector('footer').replaceChildren(...(action?[action]:[]),button(t('close'),()=>dialog.close()));if(!dialog.open)dialog.showModal();sendInteraction();}
 dialog.addEventListener('close',sendInteraction);
@@ -74,7 +75,7 @@ async function render(msg){
     if(isEditor){const tools=el('div',{class:'toolbar'},select(editors.map(k=>[k,t(k)]),page,go,t('editors')),el('span',{class:'fill'}),button(t('restore'),()=>send('restore'),{class:'rowbtn',icon:'restore',attrs:{style:'width:auto;margin:0','data-act':'restore'}}));main.append(tools);}
     const root=el('section',{class:'module','aria-label':t(page)});main.append(root);
     try {const mod=await (isEditor?import('./workbench/index.js'):import('./readers/index.js'));if(turn!==at)return;
-      const instance=await mod.mount(root,{kind:page,lang:prefs.language,t,storage:isEditor?drafts:storage,notify,onRecent:recent,recentId:msg.recentId??undefined});
+      const instance=await mod.mount(root,{kind:page,lang:prefs.language,t,storage:isEditor?drafts:storage,notify,onRecent:recent,onRemoveRecent:removeRecent,recentId:msg.recentId??undefined});
       if(turn!==at){instance?.dispose?.();return;}moduleInstance=instance;
       if(isEditor)recent({id:page,kind:page,title:t(page)});
     }catch(err){if(turn===at){root.replaceChildren(el('p',{class:'pad'},t('actionError')));console.error('module',err.name);}}

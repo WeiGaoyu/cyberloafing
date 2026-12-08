@@ -103,6 +103,18 @@ namespace Cyberloafing.Setup {
                 if(Files.Digest(Files.Under(target,pair.Key))!=pair.Value) throw new IOException("Installed file validation failed");
             }
         }
+        static void RemoveMatching(string path,string digest) {
+            for(int attempt=0;;attempt++) {
+                try {
+                    if(File.Exists(path) && Files.Digest(path)==digest) File.Delete(path);
+                    return;
+                } catch(IOException error) {
+                    int code=error.HResult&0xffff;
+                    if(attempt>=5 || (code!=32 && code!=33)) throw;
+                    Thread.Sleep(80*(1<<attempt));
+                }
+            }
+        }
         internal static void Prune(string previous,string target,string txn) {
             if(previous.Length==0) return;
             bool same=Files.Same(previous,target);
@@ -112,8 +124,8 @@ namespace Cyberloafing.Setup {
             foreach (var pair in old) {
                 if(same && next.ContainsKey(pair.Key)) continue;
                 var path=Files.Under(previous,pair.Key);
-                if(File.Exists(path) && Files.Digest(path)==pair.Value) {
-                    File.Delete(path);
+                if(File.Exists(path)) {
+                    RemoveMatching(path,pair.Value);
                     var dir=Path.GetDirectoryName(path);
                     while (!Files.Same(dir,previous) && Directory.Exists(dir) && !Directory.EnumerateFileSystemEntries(dir).Any()) {
                         Directory.Delete(dir,false); dir=Path.GetDirectoryName(dir);
@@ -152,8 +164,7 @@ namespace Cyberloafing.Setup {
         static void RemoveShortcut(string root,string relative,string expected) {
             string link=Files.Under(root,relative);
             if(!File.Exists(link)) return;
-            dynamic shell=Activator.CreateInstance(Type.GetTypeFromProgID("WScript.Shell",true));
-            string target=shell.CreateShortcut(link).TargetPath;
+            string target=Shortcut.Target(link);
             if(!String.IsNullOrEmpty(target) && Files.Same(target,expected)) File.Delete(link);
         }
         static string SpecialFolder(Environment.SpecialFolder kind) {

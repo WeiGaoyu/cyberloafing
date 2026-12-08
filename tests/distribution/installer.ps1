@@ -85,9 +85,23 @@ try {
     $null=New-ItemProperty -LiteralPath $runKey -Name cyberloafing -Value ('"'+(Join-Path $fresh 'cyberloafing.exe')+'"') -PropertyType String
     $moved=Join-Path $caseRoot '另一个 路径'
     Install $moved '05-relocation'
-    $link=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $caseRoot 'DesktopDirectory/cyberloafing.lnk'))
+    Add-Type -Path (Join-Path $root 'packaging/Shortcut.cs')
+    $desktopLink=Join-Path $caseRoot 'DesktopDirectory/cyberloafing.lnk'
+    $relocation=[ordered]@{
+        newProgramPresent=(Test-Path -LiteralPath (Join-Path $moved 'cyberloafing.exe'))
+        oldProgramPresent=(Test-Path -LiteralPath (Join-Path $fresh 'cyberloafing.exe'))
+        unrelatedFileRetained=(Test-Path -LiteralPath (Join-Path $fresh 'user-note.txt'))
+        shortcutPresent=(Test-Path -LiteralPath $desktopLink)
+        expectedTarget=[IO.Path]::GetFullPath((Join-Path $moved 'cyberloafing.exe'))
+        shortcutTarget=if(Test-Path -LiteralPath $desktopLink){[Cyberloafing.Setup.Shortcut]::Target($desktopLink)}else{''}
+        helperStatus=@(Select-String -LiteralPath (Join-Path $logs '05-relocation.log') -Pattern 'Maintenance result:' | ForEach-Object Line)
+    }
+    $relocation | ConvertTo-Json | Tee-Object -FilePath (Join-Path $caseRoot 'relocation.json') | Write-Host
     Check ((Get-ItemPropertyValue -LiteralPath $runKey -Name cyberloafing).Trim('"') -eq (Join-Path $moved 'cyberloafing.exe')) 'Existing opt-in startup entry follows the application to the new path'
-    Check ((Test-Path -LiteralPath (Join-Path $moved 'cyberloafing.exe')) -and !(Test-Path -LiteralPath (Join-Path $fresh 'cyberloafing.exe')) -and (Test-Path -LiteralPath (Join-Path $fresh 'user-note.txt')) -and $link.TargetPath -eq (Join-Path $moved 'cyberloafing.exe')) 'Path change updates shortcuts and removes prior managed program files only'
+    Check $relocation.newProgramPresent 'Relocation installs the executable at the selected path'
+    Check (!$relocation.oldProgramPresent) 'Relocation retires the previous managed executable'
+    Check $relocation.unrelatedFileRetained 'Relocation retains an unrelated old-directory file'
+    Check ($relocation.shortcutPresent -and $relocation.shortcutTarget -eq $relocation.expectedTarget) 'Unicode shell shortcut points to the relocated executable'
     Write-TestFile (Join-Path $fresh 'cyberloafing.exe') 'user-created file at a former program location'
     Write-TestFile (Join-Path $data 'workspace/drafts.json') 'test draft'
     Write-TestFile (Join-Path $data 'LocalUI/managed.bin') 'test copy'

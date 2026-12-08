@@ -294,13 +294,14 @@ begin
     F.Caption:=CustomMessage('DataTitle'); F.ClientWidth:=ScaleX(500); F.ClientHeight:=ScaleY(216);
     Intro:=TNewStaticText.Create(F); Intro.Parent:=F; Intro.AutoSize:=False; Intro.WordWrap:=True;
     Intro.SetBounds(ScaleX(16),ScaleY(14),ScaleX(464),ScaleY(42)); Intro.Caption:=CustomMessage('DataIntro');
-    for I:=0 to 2 do begin Boxes[I]:=TNewCheckBox.Create(F); Boxes[I].Parent:=F;
+    for I:=0 to 2 do begin Boxes[I]:=TNewCheckBox.Create(F); Boxes[I].Parent:=F; Boxes[I].Checked:=False;
       Boxes[I].SetBounds(ScaleX(16),ScaleY(64+30*I),ScaleX(464),ScaleY(26)); end;
     Boxes[0].Caption:=CustomMessage('SettingsCategory'); Boxes[1].Caption:=CustomMessage('DraftCategory'); Boxes[2].Caption:=CustomMessage('WebCategory');
     Okay:=TNewButton.Create(F); Okay.Parent:=F; Okay.SetBounds(ScaleX(295),ScaleY(174),ScaleX(88),ScaleY(28));
     Okay.Caption:=SetupMessage(msgButtonOK); Okay.Default:=True; Okay.ModalResult:=mrOk;
     Cancel:=TNewButton.Create(F); Cancel.Parent:=F; Cancel.SetBounds(ScaleX(391),ScaleY(174),ScaleX(88),ScaleY(28));
     Cancel.Caption:=SetupMessage(msgButtonCancel); Cancel.Cancel:=True; Cancel.ModalResult:=mrCancel;
+    F.ActiveControl:=Cancel;
     F.FlipAndCenterIfNeeded(False,nil,False);
     Result:=F.ShowModal=mrOk;
     if Result then for I:=0 to 2 do if Boxes[I].Checked then WipeMask[I+1]:='1';

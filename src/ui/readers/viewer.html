@@ -1,7 +1,7 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: Apache-2.0 | Copyright 2026 Wei Gaoyu -->
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-nSCCZBR79BxNqKYt+2pPncihKwyw784+aqHJhWJO0xU='; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QB394n8ge5UFxOHs759eTaIJQ8gXKMKJMD5Pxh8Tvdw='; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>cyberloafing</title>
 <style>
@@ -142,7 +142,10 @@ function receive(message){
     imageUrls.clear();requestedImages.clear();nearImages.clear();badImages.clear();pictures.clear();keys.clear();matches=[];match=-1;CSS.highlights?.clear();
     settings(m.style);page.replaceChildren(...m.blocks.map(element));
     restore(m.position);
-    requestAnimationFrame(()=>{quiet=Math.max(0,quiet-1);report();});
+    requestAnimationFrame(()=>{
+      if(chapter===m.chapter)restore(m.position);
+      requestAnimationFrame(()=>{quiet=Math.max(0,quiet-1);if(chapter===m.chapter)report();});
+    });
     return;
   }
   if(m.chapter!==chapter) return;

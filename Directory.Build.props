@@ -2,6 +2,9 @@
   <PropertyGroup>
     <Version>$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)product.json')), '(?s)^.*?&quot;version&quot;\s*:\s*&quot;([^&quot;]+)&quot;.*$', '$1'))</Version>
     <Authors>Wei Gaoyu</Authors><Company>Wei Gaoyu</Company><Product>cyberloafing</Product>
+    <RepositoryUrl>$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)product.json')), '(?s)^.*?&quot;repository&quot;\s*:\s*&quot;([^&quot;]*)&quot;.*$', '$1'))</RepositoryUrl>
+    <RepositoryType>git</RepositoryType><PackageLicenseExpression>Apache-2.0</PackageLicenseExpression>
+    <Copyright>Copyright 2026 Wei Gaoyu</Copyright>
     <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Deterministic>true</Deterministic>
     <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
   </PropertyGroup>

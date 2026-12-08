@@ -8,7 +8,7 @@ $env:CYBERLOAFING_QA_ROOT=$folder
 [IO.File]::WriteAllText((Join-Path $folder '.cyberloafing-qa'),'isolated unit tests')
 $csc=Join-Path $env:WINDIR 'Microsoft.NET\Framework64\v4.0.30319\csc.exe'
 $testExe=Join-Path $folder 'migration-tests.exe'
-$sources=@((Join-Path $root 'packaging/Migration.cs'),(Join-Path $root 'packaging/Maintenance.cs'),(Join-Path $PSScriptRoot 'MigrationTests.cs'))
+$sources=@((Join-Path $root 'packaging/Migration.cs'),(Join-Path $root 'packaging/Maintenance.cs'),(Join-Path $root 'packaging/Shortcut.cs'),(Join-Path $PSScriptRoot 'MigrationTests.cs'))
 & $csc /nologo /platform:x64 /langversion:5 /define:QA /reference:System.Web.Extensions.dll /main:MigrationTests ("/out:"+$testExe) @sources
 if ($LASTEXITCODE -ne 0) { throw 'Installer test build failed.' }
 & $testExe $folder
