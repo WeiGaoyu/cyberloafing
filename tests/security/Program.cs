@@ -9,6 +9,15 @@ static void Check(bool value, string name)
 }
 
 RegisteredUninstaller.VerifySyntax();
+if (args is ["--verify-host-location", var expectedFolder])
+{
+    var expected = Path.GetFullPath(expectedFolder).TrimEnd('\\');
+    Check(Path.GetFullPath(AppContext.BaseDirectory).TrimEnd('\\').Equals(expected, StringComparison.OrdinalIgnoreCase) &&
+          string.Equals(typeof(Shell).Assembly.Location, Path.Combine(expected, "cyberloafing.dll"), StringComparison.OrdinalIgnoreCase),
+        "test harness loads the installed product assembly from its registered application directory");
+    Console.WriteLine(".NET runtime " + Environment.Version + " in " + System.Runtime.InteropServices.RuntimeEnvironment.GetRuntimeDirectory());
+    return;
+}
 if (args is ["--installed-about-ui"])
 {
     InstalledAbout.Verify();

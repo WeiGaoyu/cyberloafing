@@ -12,14 +12,19 @@ if([IO.Path]::GetDirectoryName($TestRoot) -ne $testParent -or [IO.Path]::GetFile
     throw 'The About interaction can run only inside a disposable production-smoke installation.'
 }
 $output=Join-Path $root 'tests/security/bin/Release/net10.0-windows/win-x64'
-$probeFiles=@('Desktop.Security.exe','Desktop.Security.dll','Desktop.Security.deps.json','Desktop.Security.runtimeconfig.json')
+$probeFiles=@('Desktop.Security.dll','Desktop.Security.deps.json','Desktop.Security.runtimeconfig.json')
 foreach($name in $probeFiles){[IO.File]::Copy((Join-Path $output $name),(Join-Path $Target $name),$false)}
 $marker=Join-Path $Target '.disposable-about-test'
 $env:CYBERLOAFING_DISPOSABLE_UI=[guid]::NewGuid().ToString('N')
 [IO.File]::WriteAllText($marker,$env:CYBERLOAFING_DISPOSABLE_UI)
 $stdout=Join-Path $TestRoot 'about-ui.log'; $stderr=Join-Path $TestRoot 'about-ui-errors.log'
 try {
-    $probe=Start-Process -WindowStyle Hidden -FilePath (Join-Path $Target 'Desktop.Security.exe') -WorkingDirectory $Target -ArgumentList '--installed-about-ui' -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
+    $dotnet=Join-Path $root '.tools/dotnet/dotnet.exe'
+    if(!(Test-Path -LiteralPath $dotnet)){$dotnet=(Get-Command dotnet.exe -ErrorAction Stop).Source}
+    $assembly=Join-Path $Target 'Desktop.Security.dll'
+    & $dotnet exec $assembly --verify-host-location $Target
+    if($LASTEXITCODE -ne 0){throw 'Installed harness did not resolve the SDK runtime and installed product assembly.'}
+    $probe=Start-Process -WindowStyle Hidden -FilePath $dotnet -WorkingDirectory $Target -ArgumentList @('exec',('"'+$assembly+'"'),'--installed-about-ui') -RedirectStandardOutput $stdout -RedirectStandardError $stderr -PassThru
     if(!$probe.WaitForExit(75000)){throw 'Installed About interaction timed out.'}
     Get-Content -LiteralPath $stdout
     if((Get-Item -LiteralPath $stderr).Length -gt 0){Get-Content -LiteralPath $stderr}
