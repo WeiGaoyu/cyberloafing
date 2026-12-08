@@ -7,7 +7,6 @@ using System.IO;
 using System.Linq;
 using System.Reflection;
 using System.Text.RegularExpressions;
-using System.Threading;
 using Microsoft.Win32;
 
 namespace Cyberloafing.Setup {
@@ -104,16 +103,7 @@ namespace Cyberloafing.Setup {
             }
         }
         static void RemoveMatching(string path,string digest) {
-            for(int attempt=0;;attempt++) {
-                try {
-                    if(File.Exists(path) && Files.Digest(path)==digest) File.Delete(path);
-                    return;
-                } catch(IOException error) {
-                    int code=error.HResult&0xffff;
-                    if(attempt>=5 || (code!=32 && code!=33)) throw;
-                    Thread.Sleep(80*(1<<attempt));
-                }
-            }
+            Files.AfterSharing(() => { if(File.Exists(path) && Files.Digest(path)==digest) File.Delete(path); });
         }
         internal static void Prune(string previous,string target,string txn) {
             if(previous.Length==0) return;

@@ -3,6 +3,7 @@
 [CmdletBinding()]
 param([string]$PublishDirectory)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'registered-command.ps1')
 $root=[IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../..'))
 $meta=Get-Content -LiteralPath (Join-Path $root 'product.json') -Raw | ConvertFrom-Json
 $id=[guid]::NewGuid()
@@ -56,6 +57,8 @@ try {
     Install $fresh '01-fresh'
     Check ((Test-Path -LiteralPath (Join-Path $fresh 'cyberloafing.exe')) -and (Test-Path -LiteralPath $uninstaller)) 'Fresh x64 install created program and registered Inno uninstaller'
     Check ((Test-Path -LiteralPath $productKey) -and (Test-Path -LiteralPath (Join-Path $caseRoot 'DesktopDirectory/cyberloafing.lnk'))) 'HKCU entry and chosen QA shortcut were created'
+    $registered=Get-RegisteredUninstaller (Get-ItemPropertyValue -LiteralPath $productKey -Name UninstallString) (Split-Path -Parent $uninstaller)
+    Check ($registered -eq $uninstaller) 'Exact Inno registration resolves to the owned uninstaller with logging enabled'
     $env:CYBERLOAFING_QA_MASK='000'
     Run-Installer $uninstaller @() '02-fresh-uninstall'
     Check (!(Test-Path -LiteralPath $productKey)) 'Fresh uninstall removed the app registration'

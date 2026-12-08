@@ -8,6 +8,12 @@ static void Check(bool value, string name)
     Console.WriteLine("PASS " + name);
 }
 
+RegisteredUninstaller.VerifySyntax();
+if (args is ["--installed-uninstaller", var expectedUninstaller])
+{
+    RegisteredUninstaller.VerifyInstalled(expectedUninstaller);
+    return;
+}
 var panel = Shell.Origin + "/index.html";
 Check(Shell.Trusted(panel) && Shell.Trusted(panel + "#settings"), "installed top-level panel is recognized");
 var otherSources = new[] {

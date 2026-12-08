@@ -72,5 +72,7 @@ jobs:
           path: |
             artifacts/installer-qa/**/logs/*.log
             artifacts/installer-qa/**/relocation.json
+            artifacts/production-smoke/**/setup.log
+            artifacts/production-smoke/**/uninstall.log
           if-no-files-found: ignore
           retention-days: 7

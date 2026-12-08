@@ -56,8 +56,8 @@ internal sealed partial class Shell : Form
         tray.Text = Text;
         tray.ContextMenuStrip = menu;
         tray.DoubleClick += (_, _) => RestoreExplicit();
-        menu.Opening += (_, _) => { Interacting(true); BuildMenu(); };
-        menu.Closed += (_, _) => Interacting(false);
+        menu.Opening += (_, _) => { grace = Environment.TickCount64 + 250; BuildMenu(); };
+        menu.Closed += (_, _) => grace = Environment.TickCount64 + 250;
         Shown += async (_, _) => { await StartPanel(); };
         Resize += (_, _) => { LayoutRemote(); SaveBounds(); };
         LocationChanged += (_, _) => SaveBounds();
@@ -238,7 +238,7 @@ internal sealed partial class Shell : Form
         if (!Visible && fullyHiddenAt > 0 && now - fullyHiddenAt >= 60_000 && !localSuspendAttempt)
             SuspendLocal();
         timer.Interval = !Visible ? 75 : state.Current == Surface.Locked || page is "home" or "settings" or "about" ? 120 : 40;
-        state.Protected = interaction > 0 || dragging || domBusy || now < grace || (page is "settings" or "about" or "webtools" or "home" && state.Current is Surface.Content or Surface.Waiting);
+        state.Protected = interaction > 0 || menu.Visible || dragging || domBusy || now < grace || (page is "settings" or "about" or "webtools" or "home" && state.Current is Surface.Content or Surface.Waiting);
         if (lockedByRule && state.Current == Surface.Locked && state.Armed && !state.Protected && new Rectangle(normalBounds.Right - 22, normalBounds.Top, 22, 22).Contains(point))
         {
             RestoreExplicit();
@@ -289,10 +289,12 @@ internal sealed partial class Shell : Form
         fullyHiddenAt = 0;
         localSuspendAttempt = false;
         ui.CoreWebView2?.Resume();
+        ui.Show();
     }
     void Shield()
     {
         remote.SetBlocked(true);
+        site.Hide();
         viewport.Hide();
         loading.Show();
         loading.BringToFront();
@@ -337,6 +339,8 @@ internal sealed partial class Shell : Form
                 ShowGhost();
             else
                 ghost.Hide();
+            site.Hide();
+            ui.Hide();
             Hide();
             fullyHiddenAt = Environment.TickCount64;
             return;
@@ -424,6 +428,7 @@ internal sealed partial class Shell : Form
                 return;
             ApplyZoom();
             viewport.Show();
+            site.Show();
             viewport.BringToFront();
             remote.SetBlocked(false);
         }

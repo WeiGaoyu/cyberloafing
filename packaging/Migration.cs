@@ -6,6 +6,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
 using System.Text;
+using System.Threading;
 using System.Web.Script.Serialization;
 
 namespace Cyberloafing.Setup {
@@ -56,9 +57,26 @@ namespace Cyberloafing.Setup {
             string path=Under(root,category);
             if (!Directory.Exists(path)) return;
             // Enumerate explicitly; checking each entry also handles junctions nested in app data.
-            foreach (var file in Directory.EnumerateFiles(path)) { NoLinks(file); File.Delete(file); }
+            foreach (var file in Directory.EnumerateFiles(path)) {
+                NoLinks(file);
+                AfterSharing(() => {
+                    var flags=File.GetAttributes(file);
+                    if((flags&FileAttributes.ReadOnly)!=0) File.SetAttributes(file,flags&~FileAttributes.ReadOnly);
+                    File.Delete(file);
+                });
+            }
             foreach (var dir in Directory.EnumerateDirectories(path)) RemoveOwnedTree(path,Path.GetFileName(dir));
-            Directory.Delete(path,false);
+            AfterSharing(() => Directory.Delete(path,false));
+        }
+        internal static void AfterSharing(Action operation) {
+            for(int attempt=0;;attempt++) {
+                try {operation();return;}
+                catch(IOException error) {
+                    int code=error.HResult&0xffff;
+                    if(attempt>=6 || (code!=32 && code!=33)) throw;
+                    Thread.Sleep(80*(1<<attempt));
+                }
+            }
         }
         internal static void RemoveEmpty(string dir) {
             NoLinks(dir);

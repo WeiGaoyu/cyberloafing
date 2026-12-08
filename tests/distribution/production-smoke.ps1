@@ -3,6 +3,7 @@
 [CmdletBinding()]
 param([switch]$DisposableProfile)
 $ErrorActionPreference='Stop'
+. (Join-Path $PSScriptRoot 'registered-command.ps1')
 if(!$DisposableProfile -and !($env:GITHUB_ACTIONS -eq 'true' -and $env:RUNNER_ENVIRONMENT -eq 'github-hosted')) {
     throw 'Use a disposable Windows profile for the production-identity smoke test.'
 }
@@ -16,7 +17,7 @@ $guard=@($registry,$data,$maintenance,(Join-Path $env:LOCALAPPDATA 'HoverVideo')
 foreach ($entry in $guard) {
     if(Test-Path -LiteralPath $entry){throw 'Disposable profile required. Found pre-existing product data or registration.'}
 }
-$qa=[IO.Directory]::CreateDirectory((Join-Path ([IO.Path]::GetTempPath()) ('cyberloafing-release-'+[guid]::NewGuid().ToString('N')))).FullName
+$qa=[IO.Directory]::CreateDirectory((Join-Path $root ('artifacts/production-smoke/'+[guid]::NewGuid().ToString('N')))).FullName
 $target=Join-Path $qa 'Windows 验收'
 $file=Join-Path $root ('artifacts/dist/cyberloafing-'+$meta.version+'-windows-x64-setup.exe')
 function Run-Wizard([string]$binary,[string[]]$flags) {
@@ -26,9 +27,11 @@ function Run-Wizard([string]$binary,[string[]]$flags) {
 Run-Wizard $file @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS="!desktopicon,!startmenu"',('/DIR="'+$target+'"'),('/LOG="'+(Join-Path $qa 'setup.log')+'"'))
 $entry=Get-ItemProperty -LiteralPath $registry
 if([IO.Path]::GetFullPath($entry.InstallLocation).TrimEnd('\') -ne $target){throw 'Wrong production registry location.'}
-$uninstaller=$entry.UninstallString.Trim('"')
-if([IO.Path]::GetDirectoryName([IO.Path]::GetFullPath($uninstaller)) -ne [IO.Path]::GetFullPath($maintenance) -or
-    [IO.Path]::GetFileName($uninstaller) -notmatch '^unins\d{3}\.exe$'){throw 'Unexpected uninstall command.'}
+$uninstaller=Get-RegisteredUninstaller $entry.UninstallString $maintenance
+$dotnet=Join-Path $root '.tools/dotnet/dotnet.exe'
+if(!(Test-Path -LiteralPath $dotnet)){$dotnet=(Get-Command dotnet.exe -ErrorAction Stop).Source}
+& $dotnet run --project (Join-Path $root 'tests/security/Desktop.Security.csproj') -c Release --no-build -- --installed-uninstaller $uninstaller
+if($LASTEXITCODE -ne 0){throw "The app's About command rejected the registered production uninstaller."}
 $prefsDir=[IO.Directory]::CreateDirectory((Join-Path $data 'settings')).FullName
 $settings=Join-Path $prefsDir 'settings.json'
 [IO.File]::WriteAllText($settings,'{"schemaVersion":1,"alwaysVisible":true,"closeToTray":false,"lastMode":"home"}')

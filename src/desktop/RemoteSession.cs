@@ -107,7 +107,22 @@ internal sealed class RemoteSession : IDisposable
             var host = Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) ? u.Host : "";
             view.BeginInvoke(() => { try { e.State = !blocked && confirm("permission", host + " · " + e.PermissionKind) ? CoreWebView2PermissionState.Allow : CoreWebView2PermissionState.Deny; } finally { dialog.Complete(); } });
         };
-        c.ContainsFullScreenElementChanged += (_, _) => { if (c.ContainsFullScreenElement) view.BeginInvoke(() => { if (!blocked && confirm("fullscreen", "")) view.FindForm()!.WindowState = FormWindowState.Maximized; }); };
+        FormWindowState? beforeFullScreen = null;
+        c.ContainsFullScreenElementChanged += (_, _) => view.BeginInvoke(() =>
+        {
+            var form = view.FindForm();
+            if (form == null || disposed) return;
+            if (c.ContainsFullScreenElement && !blocked && beforeFullScreen == null && confirm("fullscreen", ""))
+            {
+                beforeFullScreen = form.WindowState;
+                form.WindowState = FormWindowState.Maximized;
+            }
+            else if (!c.ContainsFullScreenElement && beforeFullScreen is { } prior)
+            {
+                form.WindowState = prior;
+                beforeFullScreen = null;
+            }
+        });
         c.ContextMenuRequested += (_, e) =>
         {
             e.Handled = true;

@@ -329,6 +329,12 @@ internal sealed partial class Shell
         var next = arg.Deserialize<Preferences>(DataStore.Json);
         if (next == null)
             return;
+        if (!HotKeys.Parse(next.Hotkey, out _, out _) || !HotKeys.Parse(next.EditorHotkey, out _, out _) || !HotKeys.Parse(next.HideHotkey, out _, out _))
+        {
+            Notify("keyConflict");
+            SendPrefs();
+            return;
+        }
         next.Normalize();
         next.Window = P.Window;
         next.Region = P.Region;
@@ -462,7 +468,7 @@ internal sealed partial class Shell
         const string id = @"Software\Microsoft\Windows\CurrentVersion\Uninstall\{B3CCD1B4-6A73-4251-AB95-51686D47EB15}_is1";
         using var hive = RegistryKey.OpenBaseKey(RegistryHive.CurrentUser, RegistryView.Registry64);
         using var key = hive.OpenSubKey(id);
-        var entry = (key?.GetValue("UninstallString") as string)?.Trim().Trim('"');
+        var entry = UninstallExecutable(key?.GetValue("UninstallString") as string);
         var location = key?.GetValue("InstallLocation") as string;
         var maintenance = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "Programs", "cyberloafing-maintenance");
         if (entry == null || location == null || !File.Exists(entry) || !Path.GetFullPath(location).TrimEnd('\\').Equals(AppContext.BaseDirectory.TrimEnd('\\'), StringComparison.OrdinalIgnoreCase) ||
@@ -473,5 +479,14 @@ internal sealed partial class Shell
         }
         if (Confirm("uninstallConfirm", ""))
             Quit(entry);
+    }
+    // Inno's registered command appends /LOG when UninstallLogging is enabled.
+    // Only the verified executable is launched; arguments are never forwarded.
+    internal static string? UninstallExecutable(string? command)
+    {
+        if (string.IsNullOrWhiteSpace(command) || command.Length > 4096) return null;
+        var match = System.Text.RegularExpressions.Regex.Match(command,
+            "\\A\"(?<file>[^\"\\r\\n]+)\"(?: /LOG)?\\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        return match.Success ? match.Groups["file"].Value : null;
     }
 }

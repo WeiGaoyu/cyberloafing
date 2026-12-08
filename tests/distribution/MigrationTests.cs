@@ -59,6 +59,14 @@ internal static class MigrationTests {
         Files.Write(manifest,manifestText+new string('0',64)+"  ../outside.txt\r\n");
         Expect<InvalidDataException>(()=>Maintenance.ReadManifest(manifest),"manifest path must stay in program directory");
         Check(File.ReadAllText(external)=="kept","outside file retained");
+        var cache=Path.Combine(root,@"owned\WebView\cache");
+        Files.Write(cache,"closing WebView2 cache");
+        File.SetAttributes(cache,File.GetAttributes(cache)|FileAttributes.ReadOnly);
+        var handle=File.Open(cache,FileMode.Open,FileAccess.Read,FileShare.Read);
+        var release=new System.Threading.Thread(()=>{System.Threading.Thread.Sleep(180);handle.Dispose();});
+        release.Start();
+        try{Files.RemoveOwnedTree(Path.Combine(root,"owned"),"WebView");}finally{release.Join();}
+        Check(!Directory.Exists(Path.GetDirectoryName(cache)),"explicit profile deletion waits for a closing file handle and handles read-only files");
         Console.WriteLine(count+" distribution unit checks passed");
         return 0;
     }
