@@ -26,3 +26,5 @@ dotnet run --project tests/navigation/Desktop.Navigation.csproj -c Release
 ~~~
 
 To save fresh measurements, append `-- --evidence <output.json>`. The test drives the production Windows host across three launches in one private profile. It verifies unsubmitted address editing, navigation and reloads, custom sites and bookmarks, two-axis scrolling, per-host layouts, English and Chinese queries in the native find engine, and on-disk history before clearing, after clearing, and after browsing with recording disabled. The two original HTTP fixtures restrict content traffic to the Windows loopback interface. [Fixture and assertions](../tests/navigation/NavigationChecks.cs)
+
+关闭记录时，退出流程等待当前网页结束、清理浏览历史完成，再释放 WebView2。测试关闭进程后用只读 SQLite 查询本地测试网址条数。 [机器结果](../tests/navigation/evidence.json)

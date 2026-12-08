@@ -259,7 +259,7 @@ internal sealed partial class Shell : Form
         remote.SuspendWhenIdle(now);
         if (!Visible && fullyHiddenAt > 0 && now - fullyHiddenAt >= 60_000 && !localSuspendAttempt)
             SuspendLocal();
-        timer.Interval = !Visible ? 75 : state.Current == Surface.Locked || page is "home" or "settings" or "about" ? 120 : 40;
+        timer.Interval = !Visible ? 75 : state.Current is Surface.Locked or Surface.Cover || page is "home" or "settings" or "about" ? 120 : 40;
         state.Protected = interaction > 0 || menu.Visible || dragging || domBusy || now < grace || (page is "settings" or "about" or "webtools" or "home" && state.Current is Surface.Content or Surface.Waiting);
         var was = state.Current;
         state.Tick(now, Visible && Bounds.Contains(point), area.Contains(point), P);
@@ -547,6 +547,11 @@ internal sealed partial class Shell : Form
             timer.Start();
             return;
         }
+        try { await remote.FinishPrivateHistory(); }
+        catch (Exception error) when (error is InvalidOperationException or TimeoutException or System.Runtime.InteropServices.COMException)
+        {
+            if (!Confirm("quitHistory", "")) { exiting = false; timer.Start(); return; }
+        }
         Close();
         if (uninstall != null)
             Process.Start(new ProcessStartInfo(uninstall) { UseShellExecute = true, WorkingDirectory = Path.GetTempPath() });
@@ -577,7 +582,7 @@ internal sealed partial class Shell : Form
             switch (m.WParam.ToInt32())
             {
                 case 11:
-                    if (state.Current is Surface.Hidden or Surface.Manual or Surface.Ghost or Surface.Cover or Surface.Locked)
+                    if (state.Current is Surface.Hidden or Surface.Manual or Surface.Ghost or Surface.Locked)
                         RestoreExplicit();
                     else
                         Emergency();

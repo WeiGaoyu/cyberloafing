@@ -638,5 +638,9 @@
   "aboutLocal": [
     "书签、阅读进度和工作台草稿都收在这台电脑里。",
     "Your bookmarks, reading progress and drafts live on this PC."
+  ],
+  "quitHistory": [
+    "浏览记录清理尚未完成，仍然退出？",
+    "Browsing history could not be fully cleared. Quit anyway?"
   ]
 }

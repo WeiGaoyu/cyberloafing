@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 // Dev-only acceptance driver. Requires Node and Playwright with a Chromium browser.
-const {chromium}=require('playwright');
+const {chromium}=require(process.env.PLAYWRIGHT_MODULE || 'playwright');
 const {createServer}=require('node:http');
 const {readFile}=require('node:fs/promises');
 const {once}=require('node:events');
@@ -65,6 +65,44 @@ async function run(){
     await btn('Back to shelf').click();
     await choose('Import book',{name:'shore.txt',mimeType:'text/plain',buffer:Buffer.from('Chapter 1\n\n'+('Walking along the shore.\n'.repeat(120))+'\nChapter 2\n\nA new day.')});
     await waitText(frame().locator('h2'),'Chapter 1');
+    const content=()=>page.frames().find(f=>f.url().endsWith('/readers/viewer.html'));
+    const wheel=async (selector,delta,ctrl=false)=>{
+      const box=await page.locator(selector).boundingBox();
+      await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+      if(ctrl) await page.keyboard.down('Control');
+      try { await page.mouse.wheel(0,delta); } finally { if(ctrl)await page.keyboard.up('Control'); }
+    };
+    await frame().locator('h2').click();
+    await page.keyboard.press('ArrowRight');await content().waitForFunction(()=>scrollY>innerHeight*.6);
+    await page.keyboard.press('ArrowLeft');await content().waitForFunction(()=>scrollY<2);
+    await btn('Reading tools').click();
+    await page.getByRole('combobox',{name:'Page-turn keys'}).selectOption('verticalKeys');
+    await page.getByRole('combobox',{name:'Mouse wheel'}).selectOption('wheelPages');
+    await btn('Close').click();
+    await page.keyboard.press('ArrowDown');await content().waitForFunction(()=>scrollY>innerHeight*.6);
+    await page.keyboard.press('ArrowUp');await content().waitForFunction(()=>scrollY<2);
+    const topLayout=await page.evaluate(()=>innerWidth);
+    await wheel('iframe.r-page',-120,true);
+    await content().waitForFunction(()=>getComputedStyle(document.body).fontSize==='19px');
+    assert.equal(await page.evaluate(()=>innerWidth),topLayout);
+    await wheel('iframe.r-page',120,true);
+    await content().waitForFunction(()=>getComputedStyle(document.body).fontSize==='18px');
+    await wheel('iframe.r-page',120);await content().waitForFunction(()=>scrollY>innerHeight*.6);
+    await content().evaluate(()=>scrollTo(0,document.documentElement.scrollHeight));
+    await page.keyboard.press('ArrowDown');await waitText(frame().locator('h2'),'Chapter 2');
+    await content().evaluate(()=>scrollTo(0,0));
+    await page.waitForTimeout(250);await page.keyboard.press('ArrowUp');
+    await waitText(frame().locator('h2'),'Chapter 1');
+    await content().waitForFunction(()=>document.documentElement.scrollHeight-scrollY-innerHeight<3);
+    await btn('Reading tools').click();
+    assert.equal(await page.getByRole('combobox',{name:'Page-turn keys'}).inputValue(),'verticalKeys');
+    await page.getByRole('combobox',{name:'Page-turn keys'}).selectOption('noArrowKeys');
+    await btn('Close').click();
+    await page.reload();await waitText(frame().locator('h2'),'Chapter 1');await btn('Reading tools').click();
+    assert.equal(await page.getByRole('combobox',{name:'Page-turn keys'}).inputValue(),'noArrowKeys');
+    assert.equal(await page.getByRole('combobox',{name:'Mouse wheel'}).inputValue(),'wheelPages');
+    await btn('Close').click();
+    console.log('PASS novel horizontal/vertical page turns, chapter boundaries, wheel paging, Ctrl+wheel font size and saved preferences');
     await frame().locator('p').nth(54).scrollIntoViewIfNeeded();
     await page.waitForFunction(()=>{const id=JSON.parse(localStorage.getItem('reader.v1.novel.last'));const p=JSON.parse(localStorage.getItem('reader.v1.novel.progress.'+id));return p?.offset>=0 && Number(p.key?.slice(1))>400;});
     const saved=await page.evaluate(()=>JSON.parse(localStorage.getItem('reader.v1.novel.progress.'+JSON.parse(localStorage.getItem('reader.v1.novel.last')))));
@@ -100,6 +138,27 @@ async function run(){
     await page.evaluate(()=>window.openReader('comic'));
     await btn('A bottle at sea').click();await page.locator('canvas.r-image').waitFor();
     assert.equal(await page.locator('canvas.r-image').getAttribute('width'),'610');
+    const initialWidth=(await page.locator('canvas.r-image').boundingBox()).width;
+    await wheel('.r-comic-stage',-120,true);await waitText(btn('Reading tools'),'125%');
+    assert.ok((await page.locator('canvas.r-image').boundingBox()).width>initialWidth*1.15);
+    assert.equal(await page.locator('.r-toc').inputValue(),'0');
+    await wheel('.r-comic-stage',120,true);await waitText(btn('Reading tools'),'100%');
+    assert.equal(await page.evaluate(()=>innerWidth),topLayout);
+    await btn('Reading tools').click();
+    await page.getByRole('combobox',{name:'Zoom',exact:true}).selectOption('250');
+    await btn('Close').click();
+    const anchorPoint=async()=>page.locator('.r-comic-stage').evaluate(stage=>{
+      const rect=stage.getBoundingClientRect(),canvas=stage.querySelector('canvas').getBoundingClientRect();
+      return [(rect.left+rect.width/2-canvas.left)/canvas.width,(rect.top+rect.height/2-canvas.top)/canvas.height];
+    });
+    await page.locator('.r-comic-stage').evaluate(stage=>stage.scrollTo((stage.scrollWidth-stage.clientWidth)/2,(stage.scrollHeight-stage.clientHeight)/2));
+    const point=await anchorPoint();
+    await wheel('.r-comic-stage',-120,true);await waitText(btn('Reading tools'),'300%');
+    const kept=await anchorPoint();
+    assert.ok(point.every((n,i)=>Math.abs(n-kept[i])<.02),'enlarged panel stays under the pointer');
+    await btn('Reading tools').click();
+    await page.getByRole('combobox',{name:'Zoom',exact:true}).selectOption('100');
+    await btn('Close').click();
     await btn('Next page').click();await waitText(page.locator('.r-footer output'),'2 / 3');
     await btn('Reading tools').click();await page.getByRole('combobox',{name:'Page direction'}).selectOption('rtl');
     await btn('Close').click();await page.locator('.r-comic-stage').press('ArrowLeft');
@@ -109,6 +168,14 @@ async function run(){
     await page.locator('.r-toc').selectOption('1');await waitText(page.locator('.r-footer output'),'2 / 3');
     await page.evaluate(()=>window.openReader('novel'));await page.evaluate(()=>window.openReader('comic'));
     await waitText(page.locator('.r-footer output'),'2 / 3');
+    const strip=page.locator('.r-slot').nth(1);
+    const before=(await strip.boundingBox()).width;
+    await wheel('.r-comic-stage',-120,true);await waitText(btn('Reading tools'),'125%');
+    assert.ok((await strip.boundingBox()).width>before*1.15);
+    await page.evaluate(()=>window.openReader('novel'));await page.evaluate(()=>window.openReader('comic'));
+    await waitText(btn('Reading tools'),'125%');
+    assert.equal(await page.locator('.r-toc').inputValue(),'1');
+    console.log('PASS comic Ctrl+wheel zooms single pages and continuous strips, keeps the reading page and remembers scale');
     console.log('PASS CBZ decoding, actual canvas, RTL navigation, strip layout and saved page');
     await btn('Back to shelf').click();await choose('Image folder',samples);await page.locator('canvas.r-image').first().waitFor();
     assert.equal(await page.locator('.r-toc option').count(),3);

@@ -59,6 +59,13 @@
 .reader-shell .r-mark{display:flex;align-items:center;gap:4px;margin:5px 0}
 .reader-shell .r-link{flex:1;min-width:0;text-overflow:ellipsis;overflow:hidden;text-align:start}
 .reader-shell .r-preview{white-space:pre-wrap;max-height:12em;overflow:auto;padding:8px;background:#f4f6f8;border-radius:6px}
-.reader-shell .r-message{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);z-index:6;max-width:95%;width:max-content;padding:6px 12px;border-radius:6px;background:#203544;color:white;font-size:12px;box-shadow:0 2px 8px #22374725}
+.reader-shell .r-message{position:absolute;top:8px;right:8px;z-index:6;max-width:95%;width:max-content;overflow:hidden;padding:8px 12px;border:1px solid #c8def3;border-radius:8px;background:#eaf5ff;color:#214968;font-size:13px;box-shadow:0 2px 8px #22374725}
 .reader-shell .r-import-progress{position:absolute;inset:auto 0 0;padding:4px 10px;background:#e4f6ef;color:#264a45;font-size:12px}
 @media (max-width:480px){.reader-shell .r-scroll{padding:9px}.reader-shell .r-drop{margin:8px 0;padding:5px 8px;font-size:12px}.reader-shell .r-cover{width:36px;flex-basis:36px;height:45px}.reader-shell .r-shelfhead h2{font-size:18px}.reader-shell .r-actions .r-button{padding-inline:6px}}
+
+.reader-shell .r-reader-options{font-variant-numeric:tabular-nums;color:#235e83;border-color:#cbdfe9;background:#eef7fb;min-width:56px}
+.reader-shell .r-gesture-hint{padding:8px 10px;margin:8px 0 12px;border-inline-start:3px solid #8abbd2;border-radius:3px;background:#edf5fa;color:#36586c;font-size:12px;line-height:1.5}
+.reader-shell .r-comic-stage{overflow-anchor:none}
+
+.reader-shell .r-message::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:#4993c4;transform-origin:left;animation:r-notice 2s linear forwards}
+@keyframes r-notice{to{transform:scaleX(0)}}

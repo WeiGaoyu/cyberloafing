@@ -3,11 +3,14 @@
 import {el,button,select,field,modal} from './controls.js';
 import {clipInt} from './text.js';
 import {bitmapFor} from './images.js';
-const initial={size:18,line:1.8,gap:.7,margin:28,font:'serif',color:'paper'};
+const initial={size:18,line:1.8,gap:.7,margin:28,font:'serif',color:'paper',pageKeys:'horizontalKeys',wheelAction:'smoothScroll'};
 function localFragment(value){try{return decodeURIComponent(value);}catch{return value;}}
 export function novelPane(shell,options) {
   const {item,book,prefs,tr,progress,save,back,notify,lang,importFiles}=options;
   let style={...initial,...prefs.read('style')},positions=progress, marks=prefs.read('marks.'+item.id,[]);
+  style.size=clipInt(style.size,12,40,18);
+  if (!['horizontalKeys','verticalKeys','noArrowKeys'].includes(style.pageKeys)) style.pageKeys=initial.pageKeys;
+  if (!['smoothScroll','wheelPages'].includes(style.wheelAction)) style.wheelAction=initial.wheelAction;
   marks=Array.isArray(marks)?marks.filter(m=>m && typeof m.chapter==='string' && typeof m.title==='string').slice(0,200):[];
   let index=0,serial=0,stamp='',model=null,ready=false,alive=true,port=null,allowedImages=[],allowedLinks=new Set();
   let queue=Promise.resolve(), pendingImages=new Map();
@@ -18,8 +21,9 @@ export function novelPane(shell,options) {
   const TOC=select(tr('toc'),book.toc.map(x=>[x.target,'\u2002'.repeat(Math.min(x.depth,4))+x.title]),'',target=>go(target));
   TOC.classList.add('r-toc');
   const title=el('strong','r-title',item.title); title.title=item.title;
+  const settingsButton=button(tr('tools'),tools,'small r-reader-options','Aa · '+style.size);
   header.append(button(tr('back'),back,'small','‹'),title,button(tr('search'),()=>{findBar.hidden=!findBar.hidden;if(!findBar.hidden)query.focus();},'small','⌕'),
-    button(tr('tools'),tools,'small','Aa'));
+    settingsButton);
   const query=el('input','r-query');query.type='search';query.placeholder=tr('search');query.setAttribute('aria-label',tr('search'));query.maxLength=250;
   const tally=el('output','r-counter');let findTimer;
   function find(step=0){port?.postMessage({type:'find',chapter:stamp,text:query.value,step});}
@@ -64,7 +68,7 @@ export function novelPane(shell,options) {
       register(chapter.blocks);
       const key=fragment?chapter.anchors.get(fragment):location?.key || '';
       positions={chapter:path,key:key||'',offset:location?.offset||0,fraction:location?.fraction||0};
-      model={type:'show',chapter:stamp,lang,blocks:chapter.blocks,position:positions,style};
+      model={type:'show',chapter:stamp,lang,blocks:chapter.blocks,position:location?.end?{end:true}:positions,style};
       if(ready)port.postMessage(model);
       if(book.toc.some(x=>x.target===target)) TOC.value=target;
       else TOC.value=book.toc.find(x=>x.target.split('#')[0]===path)?.target || '';
@@ -105,10 +109,17 @@ export function novelPane(shell,options) {
       if(!alive || !m)return;
       if(m.type==='ready'){
         ready=true;clearTimeout(startup);pageWrap.querySelector('.r-error')?.remove();frame.hidden=false;
-        if(model)port.postMessage(model);return;
+        if(model)port.postMessage(model);
+        if(document.activeElement===document.body)frame.focus({preventScroll:true});return;
       }
       if(m.chapter!==stamp)return;
       if(m.type==='position')remember(m.position,m.fraction);
+      if(m.type==='textStep' && (m.step===1 || m.step===-1)){
+        const size=clipInt(style.size+m.step,12,40,18);
+        if(size!==style.size){style.size=size;apply();}
+      }
+      if(m.type==='turnChapter' && (m.step===1 || m.step===-1))
+        go(book.sections[index+m.step]?.target,m.step===-1?{end:true}:undefined);
       if(m.type==='found')tally.textContent=m.current+' / '+m.total;
       if(m.type==='image')loadImage(m.index,m.job,m.chapter);
       if(m.type==='unloadImage')pendingImages.delete(m.index);
@@ -121,13 +132,21 @@ export function novelPane(shell,options) {
   };
   shell.replaceChildren(header,findBar,pageWrap,footer);
   function apply(){
+    settingsButton.textContent='Aa · '+style.size;
     prefs.write('style',style);
     if(model)model.style=style;
     if(ready)port.postMessage({type:'style',chapter:stamp,style});
   }
   function tools() {
-    const {box,close}=modal(shell,tr('tools'),tr('close'));
-    box.append(el('h4','',tr('style')));
+    const {box,close,shade}=modal(shell,tr('tools'),tr('close'));
+    shade.addEventListener('reader-close',()=>queueMicrotask(()=>{
+      if(alive && !shell.querySelector('.r-shade')) frame.focus({preventScroll:true});
+    }),{once:true});
+    box.append(el('h4','',tr('readerInputs')));
+    for(const [key,values] of [['pageKeys',['horizontalKeys','verticalKeys','noArrowKeys']],['wheelAction',['smoothScroll','wheelPages']]]){
+      box.append(field(tr(key),select(tr(key),values.map(v=>[v,tr(v)]),style[key],v=>{style[key]=v;apply();})));
+    }
+    box.append(el('p','r-gesture-hint',tr('bookGestures')),el('h4','',tr('style')));
     for(const [key,min,max,step] of [['size',12,40,1],['line',1.15,2.8,.05],['gap',0,2,.1],['margin',8,72,2]]){
       const control=el('input','');control.type='range';control.min=min;control.max=max;control.step=step;control.value=style[key];
       control.setAttribute('aria-label',tr(key));const value=el('output','',String(style[key]));

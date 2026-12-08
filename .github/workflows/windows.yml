@@ -37,6 +37,15 @@ jobs:
         run: |
           $tests = @(Get-ChildItem tests/readers,tests/workbench -Recurse -File | Where-Object { $_.FullName -notmatch '[\\/]node_modules[\\/]' -and $_.Name -match '\.test\.(mjs|cjs|js)$' } | ForEach-Object FullName)
           if ($tests.Count -gt 0) { node --test @tests; exit $LASTEXITCODE }
+      - name: Exercise reading gestures and all four editors in Edge
+        run: |
+          npm ci --prefix tests/workbench/build --ignore-scripts --no-audit --no-fund
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $env:PLAYWRIGHT_MODULE = Join-Path $PWD 'tests/workbench/build/node_modules/playwright-core'
+          node tests/readers/windows-browser.cjs
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          node --test tests/workbench/browser.mjs
+          exit $LASTEXITCODE
       - name: Build self-contained desktop and package
         id: package
         run: ./scripts/build.ps1

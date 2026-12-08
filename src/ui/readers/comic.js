@@ -4,6 +4,7 @@ import {el,button,select,field,modal} from './controls.js';
 import {clipInt} from './text.js';
 import {bitmapFor} from './images.js';
 
+const zoomStops=[25,50,75,100,125,150,175,200,250,300,350,400];
 const defaults={mode:'single',direction:'ltr',fit:'window',zoom:100,background:'slate'};
 export function comicPane(shell,{item,book,prefs,tr,progress,save,back}) {
   let style={...defaults,...prefs.read('style')},alive=true,sequence=0,current=book.names.indexOf(progress?.name);
@@ -20,10 +21,12 @@ export function comicPane(shell,{item,book,prefs,tr,progress,save,back}) {
   const selector=select(tr('pageList'),book.names.map((name,i)=>[String(i),String(i+1)+' · '+name]),String(current),v=>jump(+v));
   selector.classList.add('r-toc');
   const prev=button(tr('previousPage'),()=>jump(current-1),'small','‹'),next=button(tr('nextPage'),()=>jump(current+1),'small','›');
-  header.append(button(tr('back'),back,'small','‹'),title,button(tr('tools'),tools,'','⚙'));
+  const toolsButton=button(tr('tools'),tools,'small r-reader-options',style.zoom+'%');
+  header.append(button(tr('back'),back,'small','‹'),title,toolsButton);
   footer.append(prev,selector,next,count);shell.replaceChildren(header,stage,footer);
   let cells=[],singleCanvas=null,previousWheel=0,drag=null;
   function update(){
+    toolsButton.textContent=style.zoom+'%';
     prev.disabled=current===0;next.disabled=current===book.names.length-1;
     prev.textContent=style.direction==='rtl'?'›':'‹';next.textContent=style.direction==='rtl'?'‹':'›';
     selector.value=String(current);count.textContent=(current+1)+' / '+book.names.length;
@@ -138,13 +141,45 @@ export function comicPane(shell,{item,book,prefs,tr,progress,save,back}) {
   }
   stage.onscroll=()=>{if(!raf)raf=requestAnimationFrame(()=>{raf=0;track();});};
   stage.onkeydown=e=>{
+    if(e.ctrlKey || e.altKey || e.metaKey || e.shiftKey)return;
     const rtl=style.direction==='rtl';
     const keys={ArrowRight:rtl?-1:1,ArrowLeft:rtl?1:-1,PageDown:1,PageUp:-1};
     if(e.key in keys){e.preventDefault();jump(current+keys[e.key]);}
     if(e.key==='Home'||e.key==='End'){e.preventDefault();jump(e.key==='Home'?0:book.names.length-1);}
   };
+  function zoomAt(value, x, y) {
+    value=clipInt(value,25,400,100);
+    if(style.zoom===value)return;
+    const anchor=style.mode==='single'?singleCanvas:
+      (document.elementFromPoint(x,y)?.closest('.r-slot') || cells[current]);
+    const before=anchor?.getBoundingClientRect();
+    const fx=before?.width?Math.max(0,Math.min(1,(x-before.left)/before.width)):.5;
+    const fy=before?.height?Math.max(0,Math.min(1,(y-before.top)/before.height)):.5;
+    style.zoom=value;prefs.write('style',style);
+    if(style.mode==='strip') cells.forEach(layoutCell);
+    else if(singleCanvas && cache.has(current)) sizeCanvas(singleCanvas,cache.get(current));
+    if(before){
+      const after=anchor.getBoundingClientRect();
+      stage.scrollLeft+=after.left+after.width*fx-x;
+      stage.scrollTop+=after.top+after.height*fy-y;
+    }
+    track();toolsButton.textContent=value+'%';
+  }
+  let zoomDelta=0,lastZoomWheel=0;
   stage.addEventListener('wheel',e=>{
-    if(style.mode!=='single'||e.ctrlKey||e.shiftKey||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
+    if(e.altKey||e.metaKey||e.shiftKey)return;
+    if(e.ctrlKey){
+      e.preventDefault();
+      const now=performance.now(),delta=e.deltaY*(e.deltaMode===1?16:e.deltaMode===2?stage.clientHeight:1);
+      if(now-lastZoomWheel>160 || Math.sign(zoomDelta)!==Math.sign(delta))zoomDelta=0;
+      lastZoomWheel=now;zoomDelta+=delta;
+      if(Math.abs(zoomDelta)<12)return;
+      const value=zoomDelta<0?zoomStops.find(v=>v>style.zoom):zoomStops.findLast(v=>v<style.zoom);
+      zoomDelta=0;if(value!==undefined)zoomAt(value,e.clientX,e.clientY);
+      return;
+    }
+    zoomDelta=0;
+    if(style.mode!=='single'||Math.abs(e.deltaX)>Math.abs(e.deltaY))return;
     const atStart=stage.scrollTop<=1,atEnd=stage.scrollTop+stage.clientHeight>=stage.scrollHeight-1;
     if(!((e.deltaY>0&&atEnd)||(e.deltaY<0&&atStart)))return;
     e.preventDefault();if(Math.abs(e.deltaY)<2 || performance.now()-previousWheel<340)return;
@@ -155,10 +190,14 @@ export function comicPane(shell,{item,book,prefs,tr,progress,save,back}) {
   stage.onlostpointercapture=stage.onpointerup=stage.onpointercancel=()=>{drag=null;};
   function tools(){
     const {box,close}=modal(shell,tr('tools'),tr('close'));
+    box.append(el('h4','',tr('comicAppearance')),el('p','r-gesture-hint',tr('comicGestures')));
+    const choices=[...new Set([...zoomStops,style.zoom])].sort((a,b)=>a-b);
     for(const [key,values] of [['mode',['single','strip']],['direction',['ltr','rtl']],['fit',['window','width','original']],
-      ['zoom',[50,75,100,125,150,200,300]],['background',['slate','warm','black']]]){
+      ['zoom',choices],['background',['slate','warm','black']]]){
       const selectBox=select(tr(key),values.map(v=>[String(v),key==='zoom'?v+'%':tr(v)]),String(style[key]),v=>{
-        style[key]=key==='zoom'?+v:v;prefs.write('style',style);draw();
+        if(key==='zoom'){
+          const r=stage.getBoundingClientRect();zoomAt(+v,r.left+r.width/2,r.top+r.height/2);
+        }else{style[key]=v;prefs.write('style',style);draw();}
       });
       box.append(field(tr(key),selectBox));
     }

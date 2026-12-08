@@ -32,7 +32,7 @@ export async function mount(root,ctx){
     if(!alive)return;
     if(ctx.notify){ctx.notify(message);return;}
     clearTimeout(noticeTimer);shell.querySelector('.r-message')?.remove();
-    const node=el('div','r-message',message);node.setAttribute('role','status');shell.append(node);noticeTimer=setTimeout(()=>node.remove(),3500);
+    const node=el('div','r-message',message);node.setAttribute('role','status');shell.append(node);noticeTimer=setTimeout(()=>node.remove(),2000);
   }
   function problem(error){say(tr(error?.name==='QuotaExceededError'?'storage':error?.code||'unavailable'));}
   function write(){

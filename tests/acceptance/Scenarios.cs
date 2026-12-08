@@ -207,6 +207,27 @@ internal sealed partial class Driver
             await Until("document.querySelector('.r-footer select').selectedIndex>0 && !document.querySelector('.r-page').hidden", "chapter changed");
         });
         await Case("CBZ sample and next page", async () => { await OpenSample("comic"); await Capture("comic"); await Click(".r-footer button:last-of-type"); await Until("document.querySelector('.r-footer select').selectedIndex===1 && !!document.querySelector('canvas')", "next comic page"); });
+        await Case("reader controls use native Ctrl+wheel without zooming the application", async () =>
+        {
+            async Task Wheel(string selector, int delta)
+            {
+                var pos=await Js(shell.ui,"(()=>{const r=document.querySelector("+JsonSerializer.Serialize(selector)+").getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2};})()");
+                await Protocol(shell.ui,"Input.dispatchMouseEvent",new {type="mouseWheel",modifiers=2,x=pos.GetProperty("x").GetDouble(),y=pos.GetProperty("y").GetDouble(),deltaX=0,deltaY=delta});
+            }
+            double uiZoom=shell.ui.ZoomFactor;
+            await OpenSample("novel");
+            await Wheel("iframe.r-page",-120);
+            await Until("document.querySelector('.r-reader-options')?.textContent.includes('19')","novel text size step");
+            await Click(".r-reader-options");
+            await Has(".r-dialog select");
+            await Capture("novel-controls");
+            await Click(".r-dialog-head button");
+            await OpenSample("comic");
+            await Wheel(".r-comic-stage",-120);
+            await Until("document.querySelector('.r-reader-options')?.textContent==='125%'","comic zoom step");
+            await Capture("comic");
+            if(Math.Abs(shell.ui.ZoomFactor-uiZoom)>.001) throw new InvalidOperationException("reader wheel zoomed app chrome");
+        });
         await Case("real monitor working areas, coordinates and DPI", async () =>
         {
             var prior = shell.Bounds;
@@ -339,9 +360,9 @@ internal sealed partial class Driver
             if (shell.state.Current != Surface.Cover || shell.site.Visible) throw new InvalidOperationException("automatic workspace bypass");
             shell.OpenPage("sheet");
             await Has(".wb-grid");
-            shell.Emergency();
+            PostMessage(shell.Handle,0x312,new IntPtr(11),IntPtr.Zero);
             await Wait(()=>Task.FromResult(!shell.Visible),"hidden workspace");
-            shell.RestoreExplicit();
+            PostMessage(shell.Handle,0x312,new IntPtr(11),IntPtr.Zero);
             await Wait(()=>Task.FromResult(shell.Visible && shell.state.Current==Surface.Cover),"workspace after re-show");
             if (shell.site.Visible || !source.IsMuted) throw new InvalidOperationException("re-show exposed original page");
             PointInside();

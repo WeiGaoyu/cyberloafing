@@ -16,8 +16,8 @@ Double-click the EXE, pick a language and a folder, and open the little window. 
 | Pick a channel | Make yourself at home |
 | --- | --- |
 | Web & video | Open a favorite site. The window can hide and mute when you leave. A video you paused yourself stays paused when you return. |
-| Books | Drop in a TXT or EPUB, choose a comfortable font, and bookmark the good bits. |
-| Comics | Open a CBZ or a folder of pictures, flip pages or scroll a strip, and pick up where you left off. |
+| Books | Drop in a TXT or EPUB, choose a comfortable font, and bookmark the good bits. Pick arrow keys or the wheel for page turns and Ctrl + wheel for text size. |
+| Comics | Open a CBZ or a folder of pictures, flip pages or scroll a strip, and use Ctrl + wheel to zoom around the pointer. |
 | Workspace | Jot something down, do the math in a sheet, arrange a slide, or edit a code file. Drafts save locally. |
 
 Use the dropdown beside **Home** to switch channels. Pin the window from its title bar. Remove, clear or collapse recent items on the home page. Select a workspace as the pointer-leave action in **Settings → Window & trigger** and you can keep editing when the pointer comes back. Click **Return to content** in the upper right to bring the original page back.

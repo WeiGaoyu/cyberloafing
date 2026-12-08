@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "startupMs": 973,
+    "startupMs": 931,
     "runtime": "158.0.4370.61",
     "system": "Microsoft Windows NT 10.0.19045.0",
     "dotnet": "10.0.15",
@@ -8,13 +8,13 @@
     "deviceDpi": 120,
     "screenCount": 2,
     "screenPx": "{Width=1920, Height=1080}",
-    "utc": "2026-12-08T10:20:34.1297014Z"
+    "utc": "2026-12-08T10:34:56.2988510Z"
   },
   "checks": [
     {
       "name": "reopened document draft",
       "status": "pass",
-      "ms": 284
+      "ms": 295
     }
   ],
   "performance": [],

@@ -7,6 +7,7 @@
 | Microsoft Fluent 2 的通知层级 | 右上角采用淡蓝表面、深蓝正文、状态图标和底部两秒倒计时。新提示重启计时，开启“减少动态”时分段提示剩余时间。 [Fluent Toast](https://fluent2.microsoft.design/components/web/react/core/toast/usage/) |
 | shadcn/ui 的 Item 与 Google 的设计提示指南 | 以「身份、版本操作、资料」组织关于页。身份行仅保留 GitHub 图标，带可访问名称。设计描述指定用户要做的事、层级、颜色和窄窗行为。 [Item](https://ui.shadcn.com/docs/components/item) · [Stitch prompt guide](https://discuss.ai.google.dev/t/stitch-prompt-guide/83844) |
 | LibreOffice Notebookbar、VS Code 官方布局 | 本地文档、表格、演示使用可操作的功能区，代码使用深色活动栏、资源管理器、文件标签和面包屑。图标和示例内容为本项目绘制。 [Notebookbar](https://help.libreoffice.org/latest/en-US/text/shared/01/notebook_bar.html) · [VS Code UI](https://code.visualstudio.com/docs/getstarted/userinterface) |
+| Foliate、calibre 和 OpenComic | 把排版和翻页偏好放进读物自己的设置中。小说支持逐屏阅读与连续滚动，漫画让 Ctrl＋滚轮围绕指针缩放。 [Foliate](https://github.com/johnfactotum/foliate) · [calibre viewer](https://manual.calibre-ebook.com/viewer.html) · [OpenComic controls](https://github.com/ollm/OpenComic/blob/master/languages/en.json) |
 | GitHub Primer 数据可视化 | 统计卡用 GitHub 浅色和深色令牌、左对齐计数、独立颜色和迷你趋势线。单日数据画一个点。 [Primer](https://primer.style/product/ui-patterns/data-visualization/) |
 
 设置分类在宽窗自适应最长文本。窄窗切成可横向滚动的单行标签，内容区有自己的滚动条。托盘菜单优先取 Explorer 提供的图标矩形，再按显示器工作区选择弹出位置。原生图钉贴在最小化按钮左边。

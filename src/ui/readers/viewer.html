@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: Apache-2.0 -->
 <!-- Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing -->
 <html lang="en"><head><meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-QB394n8ge5UFxOHs759eTaIJQ8gXKMKJMD5Pxh8Tvdw='; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-mjDuOWShRiHtaO4gMMD7qSilCg/UHYY+NYPSMhI+l+Y='; style-src 'unsafe-inline'; img-src blob:; base-uri 'none'; form-action 'none'; connect-src 'none'">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>cyberloafing</title>
 <style>
@@ -22,6 +22,37 @@ const known=new Set('h1 h2 h3 h4 h5 h6 p div section article header aside pre bl
 let port,chapter='',frame=0,quiet=0,keys=new Map(),pictures=new Map(),matches=[],match=-1;
 const nearImages=new Set(),requestedImages=new Map(),imageUrls=new Map(),badImages=new Set();
 let imageSerial=0;
+let pageKeys='horizontalKeys',wheelAction='smoothScroll',wheelSum=0,lastWheel=0,wheelKind='',lastPageWheel=-1000,lastBoundary=-1000,boundaryDirection=0,layout="";
+function turnPage(step) {
+  const limit=Math.max(0,document.documentElement.scrollHeight-innerHeight);
+  if((step>0 && scrollY<limit-1)||(step<0 && scrollY>1)){
+    const overlap=Math.min(innerHeight*.18,parseFloat(getComputedStyle(document.body).lineHeight)*1.5);
+    scrollBy(0,step*Math.max(1,innerHeight-overlap));
+  } else if(step!==boundaryDirection || performance.now()-lastBoundary>220) {
+    boundaryDirection=step;lastBoundary=performance.now();
+    send({type:'turnChapter',step});
+  }
+}
+addEventListener('keydown',event=>{
+  if(!chapter || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey || event.isComposing) return;
+  let step=event.key==='PageDown'?1:event.key==='PageUp'?-1:0;
+  if(!step && pageKeys==='horizontalKeys') step=event.key==='ArrowRight'?1:event.key==='ArrowLeft'?-1:0;
+  if(!step && pageKeys==='verticalKeys') step=event.key==='ArrowDown'?1:event.key==='ArrowUp'?-1:0;
+  if(step){event.preventDefault();turnPage(step);}
+});
+addEventListener('wheel',event=>{
+  if(!chapter || event.altKey || event.metaKey || event.shiftKey) return;
+  const kind=event.ctrlKey?'font':wheelAction==='wheelPages'?'page':'';
+  if(!kind || Math.abs(event.deltaX)>Math.abs(event.deltaY)) return;
+  event.preventDefault();
+  const now=performance.now(),delta=event.deltaY*(event.deltaMode===1?16:event.deltaMode===2?innerHeight:1);
+  if(kind!==wheelKind || now-lastWheel>160 || Math.sign(wheelSum)!==Math.sign(delta)) wheelSum=0;
+  wheelKind=kind;lastWheel=now;wheelSum+=delta;
+  if(Math.abs(wheelSum)<(kind==='font'?12:40)) return;
+  const step=Math.sign(wheelSum);wheelSum=0;
+  if(kind==='font') send({type:'textStep',step:-step});
+  else if(now-lastPageWheel>210){lastPageWheel=now;turnPage(step);}
+},{passive:false});
 const clamp=(n,a,b,defaultValue)=>Number.isFinite(+n)?Math.max(a,Math.min(b,+n)):defaultValue;
 function send(value){port?.postMessage({...value,chapter});}
 function position(){
@@ -50,6 +81,7 @@ addEventListener('drop',e=>{
   if(/\.(?:txt|epub)$/i.test(file.name) && file.size<=512*1024*1024)send({type:'selectedFile',file});
 });
 function restore(p){
+  if(p?.end){scrollTo(0,document.documentElement.scrollHeight);return;}
   const block=keys.get(p?.key);
   if(!block){scrollTo(0,0);return;}
   const walker=document.createTreeWalker(block,NodeFilter.SHOW_TEXT);
@@ -67,6 +99,8 @@ function restore(p){
   block.scrollIntoView({block:'start'});
 }
 function settings(s={}){
+  pageKeys=s.pageKeys;wheelAction=s.wheelAction;
+  layout=[s.size,s.line,s.gap,s.margin,s.font].join('|');
   const v=document.documentElement.style,colors=palette[s.color]||palette.paper;
   v.setProperty('--paper',colors[0]);v.setProperty('--ink',colors[1]);
   v.setProperty('--font',fonts[s.font]||fonts.serif);v.setProperty('--size',clamp(s.size,12,40,18)+'px');
@@ -150,7 +184,12 @@ function receive(message){
     return;
   }
   if(m.chapter!==chapter) return;
-  if(m.type==='style'){const p=position();settings(m.style);restore(p);report();}
+  if(m.type==='style'){
+    const previousLayout=layout,atTop=scrollY<=1,p=position();
+    settings(m.style);
+    if(previousLayout!==layout){if(atTop)scrollTo(0,0);else restore(p);}
+    report();
+  }
   if(m.type==='goto'){restore(m.position);report();}
   if(m.type==='capture') report();
   if(m.type==='find') find(String(m.text||'').slice(0,250),m.step);

@@ -12,6 +12,12 @@
 | 在工作台动手 | 文档可排版、查找、开关标尺。表格支持 A1 引用和 `=SUM(D2:D4)`，底部可以改表名。演示支持拖动对象和演讲者备注。深色代码编辑器有文件树、标签、查找替换和撤销。四种编辑器都会保存本机草稿。 |
 | 整理首页 | 最近记录旁的叉号移除单条，清空移除整份列表，旁边的箭头收起。收起状态会记住，读物、收藏和草稿继续保留。 |
 
+## 用键盘和滚轮读
+
+打开任意小说，点右上角 **Aa · 字号** 进入「阅读选项」。在 **翻页按键** 中选左右键、上下键或不绑定。**普通滚轮** 可以连续滚动，也可以一次翻一屏。两项可自由搭配。默认左右键翻页、滚轮连续滚动。章内每次保留一小段重叠文字，章末再翻进入下一章，章首往回翻落在上一章末尾。Page Up / Page Down 也可翻页。
+
+在正文按住 **Ctrl** 并向上或向下滚轮，字号每次增减 1，范围为 12–40 像素。打开漫画，用同一手势放大或缩小指针下的画面，范围为 25%–400%。单页、长条均可用。右上角随时显示当前字号或比例，重新打开会沿用。 [小说阅读选项](screenshots/novel-controls.png) · [漫画界面](screenshots/comic.png)
+
 ## 鼠标移开以后
 
 在 **设置 → 窗口与触发** 选择触发区域、移出延时和动作。选隐藏或透明预览时，移回触发区即可返回。选工作台时，可直接移回继续编辑，也可在文档、表格、演示和代码之间切换。**只有点击工作台右上角「恢复原内容」才会回到原页面。** 原网页会话保留，离开时静音，回来后只续播应用暂停的媒体。
@@ -33,6 +39,8 @@ Install the Windows x64 EXE, then use the dropdown beside **Home**. Pin the litt
 - **Recents** supports removing one item, clearing the list and remembering a collapsed list. Your files and drafts stay on disk.
 
 In **Window & trigger**, choose the leave action and delay. Hidden windows and translucent previews can return on pointer reentry. An automatic workspace stays open when you move back, switch editors or temporarily hide the window. **Click Return to content** to return to the original session. Media you paused yourself stays paused.
+
+Inside a book, open **Aa → Reading tools**. Choose left/right arrows, up/down arrows, or no arrow shortcut. Set the plain wheel to continuous scrolling or one page at a time. Page Up and Page Down also work. At a chapter boundary, another turn continues into the adjacent chapter. **Ctrl + wheel** changes text size by one pixel between 12 and 40. In comics the same gesture zooms around the pointer between 25% and 400%, in both single-page and strip mode. Your preferences persist when you reopen the reader.
 
 The default shortcuts are **Ctrl+Alt+Space** to show or hide, **Ctrl+Alt+W** for the manual workspace, and **Ctrl+Alt+H** to hide immediately. Customize them and the notification-area menu in **Tray & shortcuts**. Notices appear at the top right for two seconds.
 

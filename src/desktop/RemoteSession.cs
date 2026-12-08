@@ -16,6 +16,8 @@ internal sealed class RemoteSession : IDisposable
     readonly Action<bool> interact;
     readonly HashSet<CoreWebView2Frame> frames = [];
     Task? initializing;
+    readonly SemaphoreSlim historyClear = new(1, 1);
+    bool closingPrivatePage;
     bool blocked = true, previousMute, hasForcedMute, disposed, navigated;
     long epoch;
     long inactiveAt = Environment.TickCount64;
@@ -64,10 +66,15 @@ internal sealed class RemoteSession : IDisposable
         c.Settings.AreDevToolsEnabled = false;
         c.Settings.IsZoomControlEnabled = true;
         c.Settings.IsPasswordAutosaveEnabled = false;
-        c.NavigationStarting += (_, e) => { if (!Preferences.WebUrl(e.Uri)) e.Cancel = true; if (blocked) c.IsMuted = true; };
+        c.NavigationStarting += (_, e) =>
+        {
+            if (closingPrivatePage ? e.Uri != "about:blank" : !Preferences.WebUrl(e.Uri)) e.Cancel = true;
+            if (blocked) c.IsMuted = true;
+        };
         c.SourceChanged += (_, _) => { if (Preferences.WebUrl(c.Source)) { pending = c.Source; changed(pending); } };
         c.NavigationCompleted += async (_, e) =>
         {
+            if (closingPrivatePage) return;
             PostState();
             if (!data.P.History)
                 ForgetHistory();
@@ -242,8 +249,47 @@ internal sealed class RemoteSession : IDisposable
     {
         if (Core == null && Directory.Exists(Path.Combine(data.Root, "WebView")))
             await Ensure(false);
-        if (Core is { } c)
-            await c.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.BrowsingHistory);
+        await historyClear.WaitAsync();
+        try
+        {
+            if (Core is { } c)
+                await c.Profile.ClearBrowsingDataAsync(CoreWebView2BrowsingDataKinds.BrowsingHistory);
+        }
+        finally { historyClear.Release(); }
+    }
+    internal async Task FinishPrivateHistory()
+    {
+        if (data.P.History) return;
+        // Leave the active document before the last clear so Chromium has committed its final visit.
+        if (Core is { } c && navigated)
+        {
+            var idle = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            ulong? blank = null;
+            void Starting(object? sender, CoreWebView2NavigationStartingEventArgs e)
+            {
+                if (e.Uri == "about:blank") blank = e.NavigationId;
+            }
+            void Completed(object? sender, CoreWebView2NavigationCompletedEventArgs e)
+            {
+                if (e.NavigationId == blank && e.IsSuccess) idle.TrySetResult();
+            }
+            closingPrivatePage = true;
+            c.NavigationStarting += Starting;
+            c.NavigationCompleted += Completed;
+            try
+            {
+                c.Resume();
+                c.Navigate("about:blank");
+                await idle.Task.WaitAsync(TimeSpan.FromSeconds(6));
+            }
+            finally
+            {
+                c.NavigationStarting -= Starting;
+                c.NavigationCompleted -= Completed;
+                closingPrivatePage = false;
+            }
+        }
+        await ClearHistory();
     }
     internal async void ForgetHistory()
     {

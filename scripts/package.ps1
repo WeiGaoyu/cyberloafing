@@ -76,19 +76,19 @@ try {
     $installNotes = @{
         en = "cyberloafing $($product.displayVersion)  |  Wei Gaoyu
 
-Windows x64, per-user install. Choose a writable program folder. The .NET desktop runtime travels with this build. Microsoft Edge WebView2 Evergreen is shared. If it is missing, Setup runs the bundled, Microsoft-signed bootstrapper, which downloads the runtime. Existing WebView2 installations work offline. Setup shows the required disk space on the destination page. Migrating a legacy profile requires additional free space for one copy.
+Bring a little desk fish home. Choose a folder for your Windows x64 installation. Setup includes .NET. If WebView2 is missing, Setup downloads it from Microsoft.
 
-Your local data is stored under %LOCALAPPDATA%\cyberloafing. Uninstall keeps it by default. You can separately erase preferences and reading progress, drafts and imported copies, and website sessions. Sites may ask you to sign in again.
+Reading progress and drafts stay under %LOCALAPPDATA%\cyberloafing. Upgrades keep them. When you uninstall, you can choose which data to remove. The destination page shows the disk space you need.
 
-Web visits and manual update checks use the network. Respect content rights and local rules. Hiding a window does not prevent network or screen monitoring. Site compatibility varies. This build is unsigned.
+Web browsing and manual update checks use the network. This installer is unsigned.
 "
         zh = "cyberloafing $($product.displayVersion)  |  Wei Gaoyu
 
-适用于 Windows x64，仅为当前用户安装。请选择有写入权限的程序目录。安装包自带 .NET 桌面运行时。Microsoft Edge WebView2 Evergreen 为共享运行时。若本机缺少运行时，安装器将启动随包提供、经微软签名验证的引导程序联网下载。已有运行时可离线安装。路径选择页会显示所需磁盘空间，旧版网页数据迁移另需一份副本的空间。
+给桌面领一条小鱼。选个文件夹，就可以在这台 Windows x64 电脑上追番、看书、翻漫画了。安装器自带 .NET，缺少 WebView2 时会从微软下载。
 
-用户数据位于 %LOCALAPPDATA%\cyberloafing。卸载默认保留数据，可分别清理设置与阅读进度、草稿与导入副本、网页登录状态及缓存。部分网站可能需要重新登录。
+读到哪一页、刚写的草稿，都收在 %LOCALAPPDATA%\cyberloafing。升级会保留它们，卸载时可自行选择清理项目。选择目录时会显示所需空间。
 
-网页访问与手动检查更新会联网。请遵守内容授权和所在环境的使用规则。隐藏窗口后网络和屏幕仍可被记录。网站兼容性各异。本构建未签名。
+逛网页和手动检查更新会联网。此安装器未签名。
 "
     }
     foreach ($lang in $installNotes.Keys) {

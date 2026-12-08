@@ -269,7 +269,7 @@ sealed class NavigationChecks(Shell shell, FixtureSite a, FixtureSite b)
         Check(restored.P.SiteLayouts.GetValueOrDefault("127.0.0.1") is {Zoom:125,PageWidth:1400}, "Layout did not persist");
         Check(!HasRecent(restored.Ui.GetValueOrDefault("shell.recent") ?? "[]", b.Url), "Disabled web history was saved");
         int? history=Program.ReadHistory(restored.Root);
-        Check(history==0, "New fixture visits remained in the isolated browser history on disk");
+        Check(history==0, $"History after closing the private browsing session: {history?.ToString() ?? HistoryDatabase.LastStatus} (expected 0)");
         var priorPrefs=JsonSerializer.Deserialize<Preferences>(File.ReadAllText(Path.Combine(restored.Root,"settings","settings.json.bak")),DataStore.Json)!;
         var priorUi=JsonSerializer.Deserialize<Dictionary<string,string>>(File.ReadAllText(Path.Combine(restored.Root,"settings","ui.json.bak")),DataStore.Json)!;
         Check(priorPrefs.Url==a.Url && !HasRecent(priorUi.GetValueOrDefault("shell.recent")??"[]", b.Url), "Recovery copies retained cleared history");
