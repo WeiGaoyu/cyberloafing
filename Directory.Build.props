@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <Version>$([System.Text.RegularExpressions.Regex]::Replace($([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)product.json')), '(?s)^.*?&quot;version&quot;\s*:\s*&quot;([^&quot;]+)&quot;.*$', '$1'))</Version>
+    <Authors>Wei Gaoyu</Authors><Company>Wei Gaoyu</Company><Product>cyberloafing</Product>
+    <Nullable>enable</Nullable><ImplicitUsings>enable</ImplicitUsings><Deterministic>true</Deterministic>
+    <RestorePackagesWithLockFile>true</RestorePackagesWithLockFile>
+  </PropertyGroup>
+</Project>

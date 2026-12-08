@@ -1,0 +1,19 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>河岸观察 · Riverside field journal</title><style>
+*{box-sizing:border-box}body{margin:0;background:#faf9f3;color:#1c4242;font:16px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif}main{width:min(870px,100%);margin:auto;padding:16px 24px}header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #bdcdc2;margin-bottom:10px;padding-bottom:8px}header strong{letter-spacing:.06em}header span{color:#466859;font-size:12px}h1{font:600 27px/1.2 Georgia,"Microsoft YaHei UI",serif;margin:12px 0 7px}.film{position:relative;aspect-ratio: 12/4.4;background:#b6d9d1;overflow:hidden}video,canvas{display:block;width:100%;height:100%;object-fit:cover}canvas{position:absolute;inset:0;pointer-events:none}.info{display:flex;justify-content:space-between;gap:12px;align-items:baseline}p{font-size:14px;max-width:65ch}.stamp{font:12px Consolas,monospace;color:#547065}</style></head><body><main><header><strong>RIVERSIDE FIELD JOURNAL</strong><span>河岸手记</span></header><div class="film"><video id="film" playsinline muted controls loop></video><canvas id="art" width="720" height="264"></canvas></div><div class="info"><h1>清晨，渡口以东</h1><span class="stamp">FIELD FILM 01</span></div><p>The tide turns slowly beneath the low bridge. A paper boat drifts past the reeds and into the blue reach of the river.</p></main><script>
+const canvas=document.querySelector('#art'),c=canvas.getContext('2d'),v=document.querySelector('video');
+function draw(t){
+ const w=720,h=264;c.fillStyle='#c9dfd5';c.fillRect(0,0,w,h);
+ c.fillStyle='#fcdda7';c.beginPath();c.arc(544,72,37,0,Math.PI*2);c.fill();
+ function poly(color,pts){c.fillStyle=color;c.beginPath();pts.forEach(([x,y],i)=>i?c.lineTo(x,y):c.moveTo(x,y));c.closePath();c.fill();}
+ poly('#9ebcaa',[[0,132],[0,97],[86,73],[122,88],[195,50],[272,94],[325,71],[422,101],[490,82],[590,102],[652,68],[720,92],[720,140]]);
+ poly('#729489',[[0,137],[0,115],[74,95],[172,119],[281,95],[340,104],[403,87],[518,123],[661,104],[720,111],[720,150]]);
+ c.fillStyle='#6ea7a4';c.fillRect(0,132,w,h-132);c.lineWidth=1.4;
+ for(let i=0;i<26;i++){let y=141+i*4.6;let x=((i*71+t*9)%(w+45))-30;c.strokeStyle=i%3?'#8bb9b0':'#c0d2b1';c.beginPath();c.moveTo(x,y);c.lineTo(x+25+(i%7)*6,y);c.stroke();}
+ c.strokeStyle='#46695f';c.lineWidth=6;c.beginPath();c.moveTo(0,119);c.lineTo(192,119);c.stroke();for(const x of [15,83,151]){c.fillStyle='#48695d';c.fillRect(x,119,6,25);}
+ const x=312+Math.sin(t*.9)*14,y=190+Math.cos(t*1.3)*2;poly('#f9e3b4',[[x-31,y-3],[x+31,y-3],[x+13,y+10],[x-10,y+10]]);poly('#fff3d4',[[x-16,y-3],[x+8,y-25],[x+10,y-3]]);poly('#dba779',[[x+8,y-25],[x+19,y-3],[x+10,y-3]]);
+ poly('#476b57',[[627,264],[636,231],[644,251],[651,211],[660,245],[673,215],[675,250],[692,224],[689,252],[720,212],[720,264]]);
+}
+(async()=>{draw(0);const stream=canvas.captureStream(12),parts=[],rec=new MediaRecorder(stream,{mimeType:'video/webm;codecs=vp8',videoBitsPerSecond:400000});rec.ondataavailable=e=>parts.push(e.data);const done=new Promise(ok=>rec.onstop=ok);
+ const start=performance.now(),timer=setInterval(()=>draw((performance.now()-start)/1000),80);rec.start();await new Promise(ok=>setTimeout(ok,4100));rec.stop();await done;clearInterval(timer);stream.getTracks().forEach(k=>k.stop());v.src=URL.createObjectURL(new Blob(parts,{type:'video/webm'}));v.onloadeddata=()=>{canvas.hidden=true;canvas.style.display='none';document.body.dataset.ready='1';v.play().catch(()=>{});};
+})().catch(e=>document.body.dataset.failed=e.name);
+</script></body></html>

@@ -1,0 +1,18 @@
+// Copyright 2026 Wei Gaoyu. SPDX-License-Identifier: Apache-2.0
+export { EditorState } from '@codemirror/state';
+export { EditorView, lineNumbers, highlightActiveLine, drawSelection, keymap } from '@codemirror/view';
+export {
+  defaultKeymap,
+  history,
+  historyKeymap,
+  undo,
+  redo,
+  undoDepth,
+  redoDepth,
+  isolateHistory,
+  indentWithTab,
+} from '@codemirror/commands';
+export { syntaxHighlighting, defaultHighlightStyle, bracketMatching } from '@codemirror/language';
+export { javascript } from '@codemirror/lang-javascript';
+export { json } from '@codemirror/lang-json';
+export { markdown } from '@codemirror/lang-markdown';

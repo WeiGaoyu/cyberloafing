@@ -1,0 +1,15 @@
+flowchart TB
+  subgraph Windows
+    Tray[Tray / hotkeys / session events] --> S[Shell + WindowState]
+    Setup[Inno installer + maintenance] --> Files[Program files + migration]
+    Files --> S
+  end
+  S -->|allowlisted messages| Panel[Trusted local HTTPS / LocalUI]
+  S -->|mute + media state| Remote[Untrusted HTTP/S / WebView]
+  Panel --> R[Library: TXT / EPUB / CBZ / images]
+  Panel --> W[Document / sheet / slides / code]
+  R -->|MessagePort| Frame[Opaque sandboxed book frame]
+  Panel -->|validated storage writes| Data[Atomic settings / drafts]
+  R --> IDB[Managed copies in IndexedDB]
+  Remote --> Sites[User-selected websites]
+  Setup --> Data

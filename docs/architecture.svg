@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="466" viewBox="0 0 1000 466" role="img" aria-labelledby="title desc"><title id="title">cyberloafing Windows architecture</title><desc id="desc">The desktop host separates the trusted local shell, offline reader and editors from external websites. A separate installer manages program files and migration.</desc><defs><marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0L7 3.5L0 7" fill="#486779"/></marker></defs>
+<style>text{font:15px 'Segoe UI',sans-serif;fill:#172b3a}.h{font-weight:700;font-size:18px}.s{font-size:13px;fill:#435b6a}.box{fill:#fff;stroke:#a9c3d1}.ln{fill:none;stroke:#486779;stroke-width:2;marker-end:url(#arrow)}</style><rect width="1000" height="466" rx="12" fill="#f7fafd"/>
+<rect class="box" x="24" y="28" width="256" height="66" rx="8"/><text x="40" y="55" class="h">Inno Setup</text><text x="40" y="77" class="s">Install · migration · uninstallation</text>
+<rect class="box" x="368" y="28" width="274" height="66" rx="8"/><text x="385" y="55" class="h">Windows host</text><text x="385" y="77" class="s">Shell · WindowState · RemoteSession</text>
+<rect class="box" x="714" y="28" width="262" height="66" rx="8"/><text x="732" y="55" class="h">Desktop events</text><text x="732" y="77" class="s">Tray · hotkeys · pointer · session lock</text>
+<path class="ln" d="M280 60h82"/><path class="ln" d="M714 60h-66"/>
+<rect x="24" y="154" width="651" height="263" rx="10" fill="#e4f6ef" stroke="#88bfae"/><text x="44" y="184" class="h">Trusted local panel</text><text x="44" y="207" class="s">Mapped HTTPS assets · explicit host commands · LocalUI profile</text>
+<rect x="704" y="154" width="272" height="263" rx="10" fill="#eaf1fc" stroke="#98b3d2"/><text x="721" y="184" class="h">External web view</text><text x="721" y="207" class="s">Independent WebView profile</text>
+<path class="ln" d="M453 94v54"/><path class="ln" d="M566 94v28h278v26"/>
+<rect class="box" x="43" y="234" width="286" height="62" rx="7"/><text x="57" y="259">Reader &amp; library</text><text x="57" y="280" class="s">TXT · EPUB · image folders · CBZ</text>
+<rect class="box" x="351" y="234" width="303" height="62" rx="7"/><text x="366" y="259">Offline workspaces</text><text x="366" y="280" class="s">Document · sheet · slides · code</text>
+<rect class="box" x="43" y="332" width="286" height="65" rx="7"/><text x="57" y="357">Sandboxed reading frame</text><text x="57" y="378" class="s">MessagePort · opaque origin · local images</text>
+<rect class="box" x="351" y="332" width="303" height="65" rx="7"/><text x="366" y="357">DataStore &amp; IndexedDB</text><text x="366" y="378" class="s">Settings · progress · drafts · managed copies</text>
+<path class="ln" d="M176 296v30"/><path class="ln" d="M499 296v30"/><path class="ln" d="M286 296v16h105v14"/>
+<rect class="box" x="720" y="234" width="240" height="62" rx="7"/><text x="735" y="259">HTTP/S websites</text><text x="735" y="280" class="s">Navigation · downloads · permissions</text>
+<rect class="box" x="720" y="332" width="240" height="65" rx="7"/><text x="735" y="357">Native mute + media script</text><text x="735" y="378" class="s">Per document and child frame</text><path class="ln" d="M840 296v30"/>
+<text x="26" y="448" class="s">cyberloafing v0.1 · Windows x64</text></svg>

@@ -1,0 +1,589 @@
+{
+  "editorHotkey": ["全局工作台锁定 / 恢复", "Global workspace lock / return"],
+  "hideHotkey": ["全局立即隐藏", "Global emergency hide"],
+  "quitUnsaved": ["有更改未能确认保存，仍然退出？", "Some changes could not be confirmed saved. Quit anyway?"],
+  "home": [
+    "首页",
+    "Home"
+  ],
+  "web": [
+    "网页与视频",
+    "Web & video"
+  ],
+  "novel": [
+    "小说",
+    "Books"
+  ],
+  "comic": [
+    "漫画",
+    "Comics"
+  ],
+  "workbench": [
+    "工作台",
+    "Workspace"
+  ],
+  "document": [
+    "文档",
+    "Document"
+  ],
+  "sheet": [
+    "表格",
+    "Sheet"
+  ],
+  "slides": [
+    "演示",
+    "Slides"
+  ],
+  "code": [
+    "代码",
+    "Code"
+  ],
+  "settings": [
+    "设置",
+    "Settings"
+  ],
+  "about": [
+    "关于",
+    "About"
+  ],
+  "exit": [
+    "退出",
+    "Quit"
+  ],
+  "restore": [
+    "恢复原内容",
+    "Return to content"
+  ],
+  "hide": [
+    "完全隐藏",
+    "Hide now"
+  ],
+  "saved": [
+    "已保存",
+    "Saved"
+  ],
+  "loading": [
+    "正在打开…",
+    "Opening…"
+  ],
+  "homeTitle": [
+    "继续使用",
+    "Continue"
+  ],
+  "openWeb": [
+    "打开网页",
+    "Open browser"
+  ],
+  "openBook": [
+    "TXT 与 EPUB",
+    "TXT and EPUB"
+  ],
+  "openComic": [
+    "图片文件夹与 CBZ",
+    "Image folders and CBZ"
+  ],
+  "openWork": [
+    "文档、表格、演示与代码",
+    "Documents, sheets, slides and code"
+  ],
+  "local": [
+    "本地内容",
+    "Local content"
+  ],
+  "recent": [
+    "最近内容",
+    "Recent items"
+  ],
+  "emptyRecent": [
+    "打开网页或导入读物后，可以在这里继续。",
+    "Open a page or import a book to continue here."
+  ],
+  "recentWeb": [
+    "上次浏览",
+    "Last page"
+  ],
+  "go": [
+    "前往",
+    "Go"
+  ],
+  "address": [
+    "网址",
+    "Address"
+  ],
+  "sites": [
+    "站点",
+    "Sites"
+  ],
+  "custom": [
+    "自定义网址",
+    "Custom address"
+  ],
+  "back": [
+    "后退",
+    "Back"
+  ],
+  "forward": [
+    "前进",
+    "Forward"
+  ],
+  "reload": [
+    "刷新",
+    "Reload"
+  ],
+  "more": [
+    "更多浏览工具",
+    "More browser tools"
+  ],
+  "webtools": [
+    "浏览工具",
+    "Browser tools"
+  ],
+  "find": [
+    "网页内查找",
+    "Find on page"
+  ],
+  "copy": [
+    "复制链接",
+    "Copy link"
+  ],
+  "external": [
+    "在默认浏览器打开",
+    "Open in browser"
+  ],
+  "fav": [
+    "收藏当前网页",
+    "Bookmark this page"
+  ],
+  "favorites": [
+    "收藏夹",
+    "Bookmarks"
+  ],
+  "noFavorites": [
+    "还没有收藏的网页。",
+    "No bookmarked pages yet."
+  ],
+  "remove": [
+    "移除",
+    "Remove"
+  ],
+  "zoom": [
+    "网页缩放 (%)",
+    "Page zoom (%)"
+  ],
+  "pageWidth": [
+    "固定网页宽度（0 为自适应）",
+    "Page width (0 fits window)"
+  ],
+  "resetZoom": [
+    "恢复 100%",
+    "Reset to 100%"
+  ],
+  "siteSaved": [
+    "已保存此站点的浏览设置",
+    "Saved for this site"
+  ],
+  "general": [
+    "常规",
+    "General"
+  ],
+  "window": [
+    "窗口与触发",
+    "Window & trigger"
+  ],
+  "media": [
+    "网页与媒体",
+    "Web & media"
+  ],
+  "trayTitle": [
+    "托盘与快捷键",
+    "Tray & shortcuts"
+  ],
+  "privacy": [
+    "数据与隐私",
+    "Data & privacy"
+  ],
+  "language": [
+    "界面语言",
+    "Interface language"
+  ],
+  "startup": [
+    "登录 Windows 时启动",
+    "Start at Windows sign-in"
+  ],
+  "closeToTray": [
+    "关闭窗口时收起到托盘",
+    "Close window to tray"
+  ],
+  "always": [
+    "始终显示",
+    "Always visible"
+  ],
+  "top": [
+    "始终置顶",
+    "Always on top"
+  ],
+  "fixed": [
+    "固定窗口位置",
+    "Lock window position"
+  ],
+  "placement": [
+    "窗口位置",
+    "Window placement"
+  ],
+  "free": [
+    "自由位置",
+    "Free position"
+  ],
+  "center": [
+    "居中",
+    "Center"
+  ],
+  "topCenter": [
+    "顶部居中",
+    "Top center"
+  ],
+  "tl": [
+    "左上",
+    "Top left"
+  ],
+  "tr": [
+    "右上",
+    "Top right"
+  ],
+  "bl": [
+    "左下",
+    "Bottom left"
+  ],
+  "br": [
+    "右下",
+    "Bottom right"
+  ],
+  "delay": [
+    "移出延迟（毫秒）",
+    "Leave delay (ms)"
+  ],
+  "hideMode": [
+    "离开后的行为",
+    "On pointer leave"
+  ],
+  "mode.hide": [
+    "完全隐藏",
+    "Hide window"
+  ],
+  "mode.opacity": [
+    "半透明静止预览",
+    "Translucent still preview"
+  ],
+  "mode.workbench": [
+    "自动工作台遮罩",
+    "Automatic workspace cover"
+  ],
+  "mode.edit": [
+    "锁定可编辑工作台",
+    "Lock editable workspace"
+  ],
+  "opacity": [
+    "隐藏不透明度（0% 完全不可见，100% 完全可见）",
+    "Hidden opacity (0% invisible, 100% visible)"
+  ],
+  "follow": [
+    "触发区域跟随窗口",
+    "Use the window as the trigger area"
+  ],
+  "region": [
+    "框选触发区域",
+    "Select trigger area"
+  ],
+  "resetRegion": [
+    "重置触发区域",
+    "Reset trigger area"
+  ],
+  "pickHelp": [
+    "拖动框选区域，Esc 取消",
+    "Drag a rectangle. Press Esc to cancel."
+  ],
+  "defaultWork": [
+    "默认工作台",
+    "Default workspace"
+  ],
+  "lockHelp": [
+    "锁定后可持续编辑。点击“恢复原内容”或按 Ctrl+Alt+W 返回。自动锁定时另可移入窗口右上角的小热点返回。",
+    "Edit while locked. Use Return to content or Ctrl+Alt+W. After an automatic lock, the small upper-right window hotspot also returns."
+  ],
+  "resume": [
+    "自动续播由应用暂停的媒体",
+    "Resume media paused by the app"
+  ],
+  "muteHelp": [
+    "隐藏、锁屏和切换工作台都会先静音并暂停。直播由站点决定恢复位置。",
+    "Hiding, locking Windows or opening a workspace mutes and pauses media. Live streams choose their own return point."
+  ],
+  "history": [
+    "记录最近浏览的网页",
+    "Keep recent web pages"
+  ],
+  "clearHistory": [
+    "清除网页历史",
+    "Clear web history"
+  ],
+  "export": [
+    "导出设置",
+    "Export settings"
+  ],
+  "importPrefs": [
+    "导入设置",
+    "Import settings"
+  ],
+  "reset": [
+    "恢复默认设置",
+    "Reset settings"
+  ],
+  "resetConfirm": [
+    "恢复默认偏好设置？",
+    "Restore default preferences?"
+  ],
+  "toggle": [
+    "显示或隐藏",
+    "Show or hide"
+  ],
+  "pause": [
+    "暂停自动触发",
+    "Pause automatic triggers"
+  ],
+  "content": [
+    "切换内容",
+    "Switch content"
+  ],
+  "lock": [
+    "锁定 / 恢复工作台",
+    "Lock / return from workspace"
+  ],
+  "import": [
+    "导入本地读物",
+    "Import local reading material"
+  ],
+  "updates": [
+    "检查更新",
+    "Check for updates"
+  ],
+  "folder": [
+    "打开数据目录",
+    "Open data folder"
+  ],
+  "preview": [
+    "托盘菜单预览",
+    "Tray menu preview"
+  ],
+  "fixedItems": [
+    "固定菜单项",
+    "Always available"
+  ],
+  "hotkey": [
+    "全局显示 / 隐藏快捷键",
+    "Global show / hide shortcut"
+  ],
+  "keyHelp": [
+    "Ctrl+Alt+W 锁定或恢复工作台。Ctrl+Alt+H 立即隐藏。",
+    "Ctrl+Alt+W locks or restores the workspace. Ctrl+Alt+H hides immediately."
+  ],
+  "keyConflict": [
+    "快捷键不可用或已被占用，请在托盘与快捷键设置中更换。",
+    "A shortcut is unavailable or already in use. Check Tray & shortcuts."
+  ],
+  "invalidUrl": [
+    "请输入有效的 HTTP 或 HTTPS 网址。",
+    "Enter a valid HTTP or HTTPS address."
+  ],
+  "panelError": [
+    "本地界面加载失败。请确认 WebView2 Runtime 可用，再重新启动。",
+    "The local panel could not load. Check the WebView2 Runtime and restart."
+  ],
+  "webError": [
+    "网页加载失败。可刷新、检查网络或在默认浏览器打开。",
+    "The page could not load. Reload, check the network, or open it in your browser."
+  ],
+  "actionError": [
+    "操作未完成，请检查输入或文件后重试。",
+    "The action could not finish. Check the input or file and retry."
+  ],
+  "saveError": [
+    "保存失败，请检查磁盘空间和写入权限。",
+    "Saving failed. Check free space and write permissions."
+  ],
+  "recovered": [
+    "配置读取异常，已保留原文件并恢复可用配置。",
+    "A settings file could not be read. The original was retained and recoverable settings loaded."
+  ],
+  "externalProtocol": [
+    "允许打开此系统协议？",
+    "Open this system protocol?"
+  ],
+  "openPopup": [
+    "在默认浏览器打开弹出页面？",
+    "Open this popup in the default browser?"
+  ],
+  "permission": [
+    "允许该站点使用这项权限？",
+    "Allow this permission for the site?"
+  ],
+  "fullscreen": [
+    "将窗口最大化以查看全屏内容？",
+    "Maximize the window for full-screen content?"
+  ],
+  "unpublished": [
+    "官方仓库尚未在此构建中核验。",
+    "The official repository has not been verified in this build."
+  ],
+  "noRelease": [
+    "尚无正式发行。",
+    "No stable release is available."
+  ],
+  "updateError": [
+    "更新查询失败，请稍后重试。",
+    "Couldn't check releases. Try again later."
+  ],
+  "upToDate": [
+    "当前版本已是最新正式版",
+    "You have the current stable release"
+  ],
+  "newRelease": [
+    "发现新版本",
+    "New release available"
+  ],
+  "releases": [
+    "发行与下载",
+    "Releases and downloads"
+  ],
+  "repository": [
+    "源代码仓库",
+    "Source repository"
+  ],
+  "license": [
+    "开源许可",
+    "Open-source licenses"
+  ],
+  "uninstall": [
+    "卸载应用",
+    "Uninstall app"
+  ],
+  "uninstallConfirm": [
+    "保存并退出应用，打开卸载向导？",
+    "Save and quit the app to open the uninstaller?"
+  ],
+  "noUninstaller": [
+    "当前目录未登记为此用户的安装版本。",
+    "This folder is not the registered per-user installation."
+  ],
+  "privacyNote": [
+    "草稿和阅读进度保存在这台电脑上。访问网页和主动检查更新会连接网络。隐藏窗口后，系统、网络管理和录屏仍可能记录使用情况。",
+    "Drafts and reading progress stay on this PC. Web browsing and update checks use the network. System administrators, network operators and screen recordings may still observe activity."
+  ],
+  "brandLine": [
+    "本地优先的 Windows 悬浮阅读与工作工具",
+    "A local-first floating browser, reader and workspace for Windows"
+  ],
+  "safeExport": [
+    "偏好导出仅含设置与站点入口。登录数据、阅读内容、历史和工作台草稿保存在本机。",
+    "Preferences export contains settings and site entries. Sign-ins, reading material, history and workspace drafts stay on this PC."
+  ],
+  "addSite": [
+    "添加站点",
+    "Add site"
+  ],
+  "siteName": [
+    "站点名称",
+    "Site name"
+  ],
+  "defaultSite": [
+    "默认入口",
+    "Default site"
+  ],
+  "moveUp": [
+    "上移",
+    "Move up"
+  ],
+  "moveDown": [
+    "下移",
+    "Move down"
+  ],
+  "apply": [
+    "保存",
+    "Save"
+  ],
+  "close": [
+    "关闭",
+    "Close"
+  ],
+  "manage": [
+    "管理",
+    "Manage"
+  ],
+  "editors": [
+    "编辑器",
+    "Editors"
+  ],
+  "busy": [
+    "正在保存…",
+    "Saving…"
+  ],
+  "readingOpen": [
+    "打开书架",
+    "Open library"
+  ],
+  "emptyPage": [
+    "等待网页载入…",
+    "Waiting for the page…"
+  ],
+  "readingImportHint": [
+    "可在书架中导入文件；图片与 CBZ 请切换到漫画。",
+    "Import files from the library. For images and CBZ, switch to Comics."
+  ],
+  "resumeLink": [
+    "继续上次会话",
+    "Resume last session"
+  ],
+  "defaultWeb": [
+    "打开默认站点",
+    "Open default site"
+  ],
+  "build": [
+    "构建版本",
+    "Build"
+  ],
+  "unsigned": [
+    "Windows x64 · 未签名构建",
+    "Windows x64 · unsigned build"
+  ],
+  "restored": [
+    "已恢复",
+    "Restored"
+  ],
+  "dismiss": [
+    "知道了",
+    "Dismiss"
+  ],
+  "current": [
+    "当前",
+    "Current"
+  ],
+  "hotspot": [
+    "恢复",
+    "Return"
+  ],
+  "emptyBook": [
+    "本地书架",
+    "Local library"
+  ],
+  "check": [
+    "选定",
+    "Selected"
+  ],
+  "currentArea": [
+    "触发矩形",
+    "Trigger rectangle"
+  ],
+  "readSettings": [
+    "阅读选项位于对应阅读器工具栏。",
+    "Reading preferences are in each reader’s toolbar."
+  ]
+}

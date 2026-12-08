@@ -1,0 +1,6 @@
+<Project>
+  <!-- WebView2's package includes a WPF reference for every modern desktop target. The WinForms host only needs Core and WinForms. -->
+  <Target Name="SelectWinFormsWebView2" BeforeTargets="ResolveAssemblyReferences" Condition="'$(UseWindowsForms)' == 'true' and '$(UseWPF)' != 'true'">
+    <ItemGroup><Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" /></ItemGroup>
+  </Target>
+</Project>
