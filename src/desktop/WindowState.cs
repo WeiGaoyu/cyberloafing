@@ -30,9 +30,9 @@ internal sealed class WindowState
         mustLeave = false;
         since = 0;
     }
-    public void Lock()
+    public void Lock(bool automatic = false)
     {
-        Current = Surface.Locked;
+        Current = automatic ? Surface.Cover : Surface.Locked;
         since = 0;
     }
     public void HideNow()
@@ -61,9 +61,9 @@ internal sealed class WindowState
                 Show();
             return;
         }
-        if (Current == Surface.Locked)
+        if (Current is Surface.Locked or Surface.Cover)
             return;
-        if (Current is Surface.Hidden or Surface.Ghost or Surface.Cover)
+        if (Current is Surface.Hidden or Surface.Ghost)
         {
             if (inTrigger)
                 Show();
@@ -84,8 +84,7 @@ internal sealed class WindowState
         Current = p.HiddenMode switch
         {
             "opacity" when p.HiddenOpacity > 0 => Surface.Ghost,
-            "workbench" => Surface.Cover,
-            "edit" => Surface.Locked,
+            "workbench" or "edit" => Surface.Cover,
             _ => Surface.Hidden
         };
     }

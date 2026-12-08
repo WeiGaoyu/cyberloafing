@@ -80,7 +80,8 @@ internal sealed class Preferences
             Window = null;
         if (Region?.Usable != true)
             Region = null;
-        if (HiddenMode is not ("hide" or "opacity" or "workbench" or "edit"))
+        if (HiddenMode == "edit") HiddenMode = "workbench";
+        if (HiddenMode is not ("hide" or "opacity" or "workbench"))
             HiddenMode = "hide";
         if (!Commands.Editor(Workbench))
             Workbench = "document";

@@ -8,7 +8,7 @@ The daily workflow reads the official repository and paginated Release/asset end
 | --- | --- |
 | `history.json` | UTC 采样时间、仓库、逐资产和发行 ID、成功记录、最近尝试及结果 |
 | `history.csv` | 每个成功采样日一行，日期、时间、仓库与三个计数 |
-| `trends.svg` | Three independent zero-based scales with a shared calendar axis and the last successful UTC timestamp |
+| `trends.svg` | Three zero-based sparklines, current totals and a shared UTC date range. Day one shows a single point. JSON includes the exact successful timestamp. |
 
 同日重跑替换该日的成功样本。对暂时失败有限重试。采集仍失败时保留此前的数值，将图标记为陈旧，并让任务以失败状态结束。首次采集失败时，图上显示等待首个样本。有分支推送权限问题时，维护者应检查工作流日志和针对 `metrics` 分支的仓库规则。
 

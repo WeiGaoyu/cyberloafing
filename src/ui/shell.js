@@ -40,9 +40,17 @@ let findOpen = false,
 const t = (key) => labels[key]?.[prefs?.language === "zh-CN" ? 0 : 1] ?? key;
 const go = (page, recent) => send("go", { page, recent });
 const notify = (message) => {
-  toast.textContent = String(message);
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => (toast.textContent = ""), 3900);
+  toast.replaceChildren(
+    icon("info"),
+    el("span", {}, String(message)),
+    el("i", { class: "toastTime", "aria-hidden": "true" }),
+  );
+  reportWebHeader();
+  toastTimer = setTimeout(() => {
+    toast.replaceChildren();
+    reportWebHeader();
+  }, 2000);
 };
 function recent(item) {
   if (!item || !item.title || !item.kind || !item.id) return;
@@ -93,20 +101,45 @@ function nav() {
     el("img", { src: "./mascot.png", alt: "", class: "brandIcon" }),
     el("span", { class: "word" }, "cyberloafing"),
   );
-  for (const key of ["home", "web", "novel", "comic", "workbench"])
-    bar.append(
-      button(t(key), () => go(key === "workbench" ? prefs.workbench : key), {
-        class: "tab",
-        icon: key,
-        attrs: {
-          "data-nav": key,
-          "aria-current":
-            key === page || (key === "workbench" && editors.includes(page))
-              ? "page"
-              : null,
-        },
-      }),
-    );
+  bar.append(
+    button(t("home"), () => go("home"), {
+      class: "tab homeTab",
+      icon: "home",
+      attrs: {
+        "data-nav": "home",
+        "aria-current": page === "home" ? "page" : null,
+      },
+    }),
+  );
+  const active = editors.includes(page)
+    ? "workbench"
+    : page === "webtools"
+      ? "web"
+      : page;
+  const modes = ["web", "novel", "comic", "workbench"];
+  const switcher = select(
+    [["", t("contentMenu")], ...modes.map((k) => [k, t(k)])],
+    modes.includes(active) ? active : "",
+    (value) => {
+      if (value) go(value === "workbench" ? prefs.workbench : value);
+    },
+    t("content"),
+  );
+  switcher.firstElementChild.hidden = true;
+  switcher.firstElementChild.disabled = true;
+  switcher.dataset.nav = "content";
+  bar.append(
+    el(
+      "label",
+      {
+        class: "modePicker",
+        "data-active": modes.includes(active) ? "true" : "false",
+      },
+      icon(modes.includes(active) ? active : "content"),
+      switcher,
+      icon("chevron"),
+    ),
+  );
   for (const k of ["settings", "hide"])
     bar.append(
       button(t(k), () => (k === "hide" ? send("hide") : go(k)), {
@@ -119,7 +152,12 @@ function nav() {
 }
 function home() {
   const items = read(storage, "shell.recent", []),
+    collapsed = storage.getItem("shell.recentCollapsed") === "true",
     last = items[0];
+  function refresh(focus) {
+    main.replaceChildren(home());
+    if (focus) main.querySelector(focus)?.focus({ preventScroll: true });
+  }
   const hero = el(
     "div",
     { class: "hero" },
@@ -127,7 +165,7 @@ function home() {
       "div",
       {},
       el("h1", {}, t("homeTitle")),
-      el("p", {}, last?.title ?? t("brandLine")),
+      el("p", {}, (!collapsed && last?.title) || t("brandLine")),
       button(
         last ? t("resumeLink") : t("openWeb"),
         () => (last ? openItem(last) : send("navigate", prefs.defaultSite)),
@@ -148,14 +186,17 @@ function home() {
         "button",
         {
           class: "tile",
+          "data-open": kind,
           onclick: () => go(kind === "workbench" ? prefs.workbench : kind),
         },
         el("span", { class: "mark" }, icon(kind)),
         el("span", {}, el("strong", {}, t(kind)), el("small", {}, t(desc))),
       ),
     );
-  const list = el("ul", { class: "recentList" });
-  for (const item of items.slice(0, 8))
+  const list = el("ul", { class: "recentList", id: "recentItems" });
+  list.hidden = collapsed;
+  for (const item of items) {
+    const removeLabel = t("removeRecent").replace("{item}", item.title);
     list.append(
       el(
         "li",
@@ -163,9 +204,52 @@ function home() {
         el(
           "button",
           { class: "rowbtn", onclick: () => openItem(item) },
+          icon(editors.includes(item.kind) ? "workbench" : item.kind),
           el("span", {}, item.title),
           el("small", {}, t(item.kind)),
         ),
+        button(
+          removeLabel,
+          () => {
+            removeRecent(item);
+            refresh("[data-act=recentToggle]");
+          },
+          {
+            class: "removeRecent",
+            icon: "close",
+            only: true,
+            attrs: { "data-act": "recentRemove" },
+          },
+        ),
+      ),
+    );
+  }
+  const toggle = button(
+    t("recent"),
+    () => {
+      storage.setItem("shell.recentCollapsed", String(!collapsed));
+      refresh("[data-act=recentToggle]");
+    },
+    {
+      class: "recentToggle",
+      icon: "chevron",
+      attrs: {
+        "aria-expanded": String(!collapsed),
+        "aria-controls": "recentItems",
+        "data-act": "recentToggle",
+      },
+    },
+  );
+  const recentHead = el("div", { class: "recentHead" }, el("h2", {}, toggle));
+  if (items.length && !collapsed)
+    recentHead.append(
+      button(
+        t("clearRecents"),
+        () => {
+          storage.setItem("shell.recent", "[]");
+          refresh("[data-act=recentToggle]");
+        },
+        { class: "textButton", attrs: { "data-act": "recentsClear" } },
       ),
     );
   return el(
@@ -176,8 +260,11 @@ function home() {
       { class: "pad" },
       hero,
       grid,
-      el("h2", { class: "section" }, t("recent")),
-      items.length ? list : el("p", { class: "hint" }, t("emptyRecent")),
+      recentHead,
+      list,
+      items.length || collapsed
+        ? null
+        : el("p", { class: "hint" }, t("emptyRecent")),
     ),
   );
 }
@@ -196,7 +283,18 @@ function siteValue(url) {
 }
 function reportWebHeader() {
   const nav = document.querySelector("#webnav");
-  if (nav) send("header", Math.ceil(nav.getBoundingClientRect().bottom));
+  if (nav)
+    send(
+      "header",
+      Math.ceil(
+        Math.max(
+          nav.getBoundingClientRect().bottom,
+          toast.childElementCount
+            ? toast.getBoundingClientRect().bottom + 2
+            : 0,
+        ),
+      ),
+    );
 }
 function findToolbar() {
   const input = el("input", {
@@ -451,65 +549,83 @@ function webTools() {
   return el("div", { class: "scroll" }, body);
 }
 function about() {
-  const verified = !!product.repository;
-  const repo = button(t("repository"), () => send("repository"), {
+  const repo = button("GitHub", () => send("repository"), {
     icon: "repository",
-    attrs: { disabled: !verified },
-    class: "rowbtn",
+    only: true,
+    class: "githubIcon",
+    attrs: { disabled: !product.repository },
   });
+  const action = (id, glyph) =>
+    button(t(id), () => send(id), {
+      icon: glyph,
+      class: "aboutAction",
+      attrs: { disabled: !product.repository },
+    });
+  const licenseFiles = [
+    ["LICENSE", "projectLicense"],
+    ["NOTICE", "credits"],
+    ["THIRD_PARTY_NOTICES.md", "thirdParty"],
+    ["ASSET_LICENSES.md", "artCredits"],
+  ];
+  const legal = el(
+    "details",
+    { class: "aboutLegal" },
+    el("summary", {}, icon("license"), t("license")),
+    el(
+      "div",
+      {},
+      ...licenseFiles.map(([file, label]) =>
+        button(t(label), () => send("license", file), { class: "legalLink" }),
+      ),
+    ),
+  );
   return el(
     "div",
     { class: "scroll" },
     el(
-      "div",
-      { class: "pad" },
+      "article",
+      { class: "aboutPage" },
       el(
-        "div",
-        { class: "aboutHead" },
-        el("img", { src: "./mascot.png", alt: "" }),
+        "header",
+        { class: "aboutHero" },
+        el("img", { src: "./mascot.png", alt: "", class: "aboutMascot" }),
         el(
           "div",
           {},
-          el("h1", {}, product.name + " " + product.displayVersion),
-          el("p", {}, product.author),
-          repo,
+          el("h1", {}, product.name),
+          el("p", { class: "aboutBy" }, product.author, repo),
+          el("p", { class: "aboutIntro" }, t("brandLine")),
         ),
       ),
-      el("p", {}, t("brandLine")),
       el(
-        "p",
-        { class: "hint" },
-        t("build") + " " + product.version + " · " + t("unsigned"),
+        "section",
+        { class: "aboutCard" },
+        el(
+          "div",
+          { class: "aboutVersion" },
+          el("strong", {}, product.displayVersion),
+          el("span", {}, t("unsigned")),
+        ),
+        el(
+          "div",
+          { class: "aboutActions" },
+          action("updates", "update"),
+          action("releases", "download"),
+        ),
       ),
-      verified ? null : el("p", { class: "hint" }, t("unpublished")),
       el(
-        "div",
-        { class: "actions" },
-        button(t("updates"), () => send("updates"), {
-          attrs: { disabled: !verified },
-        }),
-        button(t("releases"), () => send("releases"), {
-          attrs: { disabled: !verified },
-        }),
-      ),
-      el("h2", { class: "section" }, t("license")),
-      el(
-        "div",
-        { class: "actions" },
-        ...[
-          "LICENSE",
-          "NOTICE",
-          "THIRD_PARTY_NOTICES.md",
-          "ASSET_LICENSES.md",
-        ].map((k) => button(k, () => send("license", k))),
-      ),
-      el("h2", { class: "section" }, t("privacy")),
-      el("p", { class: "hint" }, t("privacyNote")),
-      el(
-        "div",
-        { class: "actions" },
-        button(t("folder"), () => send("folder")),
-        button(t("uninstall"), () => send("uninstall")),
+        "section",
+        { class: "aboutCard" },
+        legal,
+        el("p", { class: "aboutPrivacy" }, t("aboutLocal")),
+        el(
+          "div",
+          { class: "aboutUtility" },
+          button(t("folder"), () => send("folder"), { icon: "folder" }),
+          button(t("uninstall"), () => send("uninstall"), {
+            class: "uninstallLink",
+          }),
+        ),
       ),
     ),
   );
@@ -558,6 +674,7 @@ async function render(msg) {
   page = msg.page;
   document.body.dataset.page = page;
   route = msg;
+  document.body.classList.toggle("autoWorkspace", !!msg.cover);
   nav();
   main.replaceChildren();
   if (page === "home") main.append(home());
@@ -570,18 +687,24 @@ async function render(msg) {
     if (isEditor) {
       const tools = el(
         "div",
-        { class: "toolbar" },
+        { class: "toolbar workspaceTitle", "data-kind": page },
+        el("span", { class: "workspaceMark" }, icon(page)),
         select(
           editors.map((k) => [k, t(k)]),
           page,
           go,
           t("editors"),
         ),
+        el(
+          "span",
+          { class: "workspaceFilename", id: "workFileName" },
+          t("localDraft"),
+        ),
         el("span", { class: "fill" }),
         button(t("restore"), () => send("restore"), {
-          class: "rowbtn",
+          class: "returnButton",
           icon: "restore",
-          attrs: { style: "width:auto;margin:0", "data-act": "restore" },
+          attrs: { "data-act": "restore" },
         }),
       );
       main.append(tools);
@@ -599,6 +722,13 @@ async function render(msg) {
         t,
         storage: isEditor ? drafts : storage,
         notify,
+        onTitle: (title) => {
+          const name = document.querySelector("#workFileName");
+          if (name) {
+            name.textContent = title;
+            name.title = title;
+          }
+        },
         onRecent: recent,
         onRemoveRecent: removeRecent,
         recentId: msg.recentId ?? undefined,

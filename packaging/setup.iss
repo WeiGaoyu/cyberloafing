@@ -93,8 +93,8 @@ Filename: "{app}\cyberloafing.exe"; Description: "{cm:LaunchProgram,cyberloafing
 [CustomMessages]
 en.StartShortcut=Create a Start menu shortcut
 zh.StartShortcut=创建开始菜单快捷方式
-en.ExitApps=Exit cyberloafing and HoverVideo from their tray menus, then choose Retry. Settings and website sessions are kept.
-zh.ExitApps=请从托盘退出正在运行的 cyberloafing 和 HoverVideo，然后选择重试。已有设置和网页会话将保留。
+en.ExitApps=Exit the running app from its tray menu, then choose Retry. Your settings and website sessions are kept.
+zh.ExitApps=请从托盘退出正在运行的应用，再选择重试。已有设置和网页会话会保留。
 en.WebRuntime=Microsoft Edge WebView2 Runtime could not be installed. Connect to the internet or install the Evergreen Runtime from https://developer.microsoft.com/microsoft-edge/webview2/ and retry.
 zh.WebRuntime=无法安装微软 Edge WebView2 运行时。请联网后重试，或从 https://developer.microsoft.com/microsoft-edge/webview2/ 安装 Evergreen 运行时后重试。
 en.BadTarget=Choose an empty, writable program folder or the previous cyberloafing install. Check free disk space, file permissions and open files.
@@ -105,10 +105,10 @@ en.CleanupWarning=The new installation is ready. Some previous program files or 
 zh.CleanupWarning=新版本已安装。部分旧程序文件或入口仍保留，用户数据已保留。
 en.Older=This computer already has a newer cyberloafing version. To return to a previous version, uninstall first and keep your data.
 zh.Older=已安装更新版本的 cyberloafing。如需返回旧版，请先卸载并保留数据。
-en.Legacy=Detected HoverVideo %1. After file checks, setup will migrate its settings and attempt to preserve the website profile for this Windows user. Some sites may request sign-in again. Target: cyberloafing {#DisplayVersion}.
-zh.Legacy=检测到 HoverVideo %1。文件校验后将迁移设置，并尽可能保留当前 Windows 用户的网站登录状态。部分站点可能要求重新登录。目标版本为 cyberloafing {#DisplayVersion}。
-en.LegacyTitle=Upgrade from HoverVideo
-zh.LegacyTitle=从 HoverVideo 升级
+en.Legacy=Setup found local data that can be imported. Your originals stay available. Some sites may ask you to sign in again.
+zh.Legacy=发现可导入的本机数据。安装器会保留原始文件。部分网站可能需要重新登录。
+en.LegacyTitle=Bring your local data
+zh.LegacyTitle=带上我的本机数据
 en.PreviousVersion=Previous installation
 zh.PreviousVersion=已有安装
 en.DataTitle=Data to remove
@@ -216,8 +216,7 @@ begin
   if not RegQueryStringValue(HKCU64,LegacyKey,'DisplayVersion',Version) then RegQueryStringValue(HKCU32,LegacyKey,'DisplayVersion',Version);
   Location:=AddBackslash(LocalRoot)+'HoverVideo\data';
   if (Version<>'') or DirExists(Location) then begin
-    if (Version='') then Version:='(legacy)';
-    CreateOutputMsgPage(wpInfoBefore,CustomMessage('LegacyTitle'),CustomMessage('PreviousVersion'),FmtMessage(CustomMessage('Legacy'),[Version]));
+    CreateOutputMsgPage(wpInfoBefore,CustomMessage('LegacyTitle'),CustomMessage('PreviousVersion'),CustomMessage('Legacy'));
   end;
 end;
 function Helper(FileName,Args: String): Integer;

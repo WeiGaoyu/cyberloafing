@@ -46,7 +46,8 @@ sealed class NavigationChecks(Shell shell, FixtureSite a, FixtureSite b)
             $"(() => {{ const node = document.querySelector({J(selector)}); if (!node || node.disabled) return false; node.click(); return true; }})()"));
     }
     Task Button(string key) => Click(Selector("button", key));
-    Task Nav(string key) => Click($"[data-nav={J(key)}]");
+    Task Nav(string key) => key is "web" or "novel" or "comic" or "workbench"
+        ? Set("[data-nav=content]", key, true) : Click($"[data-nav={J(key)}]");
     async Task Set(string selector, string value, bool change)
     {
         await Until("Waiting for input " + selector, () => Truth(Panel,

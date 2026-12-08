@@ -58,7 +58,7 @@ internal sealed partial class Shell
                     Add(id, () => { P.AlwaysVisible = !P.AlwaysVisible; if (P.AlwaysVisible) RestoreExplicit(); Mark("prefs"); SendPrefs(); }, P.AlwaysVisible);
                     break;
                 case "top":
-                    Add(id, () => { P.Topmost = !P.Topmost; TopMost = P.Topmost; Mark("prefs"); SendPrefs(); }, P.Topmost);
+                    Add(id, ToggleTopmost, P.Topmost);
                     break;
                 case "pause":
                     Add(id, () => { state.Paused = !state.Paused; SendPrefs(); }, state.Paused);
@@ -71,7 +71,7 @@ internal sealed partial class Shell
                     break;
                 case "hideMode":
                     var modes = new ToolStripMenuItem(T(id));
-                    foreach (var k in new[] { "hide", "opacity", "workbench", "edit" })
+                    foreach (var k in new[] { "hide", "opacity", "workbench" })
                     {
                         var item = (ToolStripMenuItem)modes.DropDownItems.Add(T("mode." + k), null, (_, _) => { P.HiddenMode = k; Mark("prefs"); SendPrefs(); });
                         item.Checked = P.HiddenMode == k;
@@ -184,7 +184,7 @@ internal sealed partial class Shell
                     }
                     break;
                 case "restore":
-                    RestoreExplicit();
+                    RestoreExplicit(leaveAutomaticWorkspace: true);
                     break;
                 case "hide":
                     Emergency();
@@ -377,6 +377,7 @@ internal sealed partial class Shell
         int before = P.Placement;
         data.P = next;
         TopMost = P.Topmost;
+        SyncCaptionPin();
         if (before != P.Placement)
             Placement(P.Placement);
         ApplyZoom();

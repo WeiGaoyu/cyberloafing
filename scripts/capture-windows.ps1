@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 param(
-  [ValidateSet('suite','warm','perf','sites','suspend','system')][string]$Mode='suite',
+  [ValidateSet('suite','warm','perf','sites','suspend','system','webflow')][string]$Mode='suite',
   [string]$Profile,
   [string]$Output,
   [string]$BuildOutput,

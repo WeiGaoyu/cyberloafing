@@ -16,6 +16,27 @@ internal sealed partial class Driver
     [DllImport("user32")] static extern IntPtr WindowFromPoint(Point point);
     [DllImport("user32")] static extern bool PostMessage(IntPtr hwnd, uint msg, IntPtr w, IntPtr l);
     [DllImport("user32", EntryPoint = "GetWindowLongW")] static extern int GetWindowLong(IntPtr hwnd, int index);
+    [DllImport("user32.dll")] static extern IntPtr GetAncestor(IntPtr window, uint flags);
+    void CaptureCaption(Form pin)
+    {
+        // Sample only our native caption and its owned button, never a neighbouring window.
+        var region=Rectangle.FromLTRB(pin.Left-1,pin.Top,shell.Right-8,pin.Bottom);
+        void CheckOwner()
+        {
+            for (int y=region.Top;y<region.Bottom;y++)
+                for (int x=region.Left;x<region.Right;x++) {
+                    var top=GetAncestor(WindowFromPoint(new Point(x,y)),2);
+                    if (top!=pin.Handle && top!=shell.Handle)
+                        throw new InvalidOperationException("native caption obscured, screenshot discarded");
+                }
+        }
+        CheckOwner();
+        using var picture=new Bitmap(region.Width,region.Height);
+        using var paint=Graphics.FromImage(picture);
+        paint.CopyFromScreen(region.Location,Point.Empty,region.Size);
+        CheckOwner();
+        picture.Save(Path.Combine(output,"caption-pin.png"),ImageFormat.Png);
+    }
     async Task OpenSample(string kind)
     {
         await Go(kind, ".reader-shell");
@@ -29,6 +50,23 @@ internal sealed partial class Driver
         await Task.Delay(550);
         if (!await Is("!document.querySelector('.r-error')"))
             throw new InvalidOperationException("reader reported an error");
+    }
+    async Task VerifySettingsLayout()
+    {
+        var size=shell.Size;
+        try {
+            foreach(int width in new[]{360,480,700,900})
+            {
+                shell.Size = new Size(width,500);
+                await Task.Delay(140);
+                await Until("document.documentElement.scrollWidth<=innerWidth+1 && [...document.querySelectorAll('.side button')].every(b=>{const r=document.createRange();r.selectNodeContents(b.querySelector('span')||b);return getComputedStyle(b).whiteSpace==='nowrap' && r.getClientRects().length<=1;})","single-line settings navigation at "+width,ms:1800);
+            }
+        } finally { shell.Size=size; }
+    }
+    async Task SelectContent(string kind)
+    {
+        await Has("[data-nav=content]");
+        await Js(shell.ui, "(()=>{const s=document.querySelector('[data-nav=content]');s.value=" + JsonSerializer.Serialize(kind) + ";s.dispatchEvent(new Event('change',{bubbles:true}));})()");
     }
     async Task Scenes()
     {
@@ -46,7 +84,12 @@ internal sealed partial class Driver
             await Key("Enter", 13);
             await Wait(() => Task.FromResult(shell.data.P.Language == "en-US"), "language switch");
             await Has(".fields select");
+            await VerifySettingsLayout();
             await Capture("settings-en");
+            await Click("[data-section=about]");
+            await Has(".aboutPage");
+            await Capture("about-en");
+            await Go("settings",".fields select");
             await Click("[data-section=trayTitle]");
             await Has(".checks input");
             var old = shell.data.P.Tray.Count;
@@ -76,6 +119,17 @@ internal sealed partial class Driver
                 throw new InvalidOperationException("mandatory native tray items");
             if (!GetWindowRect(menu.Handle, out var mr))
                 throw new InvalidOperationException("native tray bounds");
+            var anchor = (Rectangle)Field(menu, "iconBounds")!;
+            if (Rectangle.FromLTRB(mr.Left,mr.Top,mr.Right,mr.Bottom).IntersectsWith(Rectangle.Inflate(anchor,4,4)))
+                throw new InvalidOperationException("menu overlaps notification icon");
+            foreach(var bounds in new[]{new Rectangle(0,0,1024,700),new Rectangle(-1600,-200,1500,900)})
+            foreach(var at in new[]{bounds.Location,new Point(bounds.Right-24,bounds.Top),new Point(bounds.Left,bounds.Bottom-24),new Point(bounds.Right-24,bounds.Bottom-24)})
+            {
+                var item = new Rectangle(at,new Size(24,24));
+                var menuRect = new Rectangle(TrayMenu.Place(item,new Size(184,142),bounds,6),new Size(184,142));
+                if(!bounds.Contains(menuRect)||menuRect.IntersectsWith(Rectangle.Inflate(item,5,5)))
+                    throw new InvalidOperationException("tray monitor edge placement");
+            }
             metadata["trayMenu"] = new
             {
                 width = mr.Right - mr.Left,
@@ -109,7 +163,37 @@ internal sealed partial class Driver
             await Key("Home", 36);
             await Key("Enter", 13);
             await Wait(() => Task.FromResult(shell.data.P.Language == "zh-CN"), "Chinese switch");
+            await VerifySettingsLayout();
             await Capture("settings-zh");
+            await Click("[data-section=about]");
+            await Has(".aboutPage");
+            await Capture("about-zh");
+        });
+        await Case("caption pin and settings share a persistent preference; two-second top-right notification", async () =>
+        {
+            await Go("settings",".fields select");
+            await Click("[data-section=window]");
+            const string check="input[data-pref=topmost]";
+            await Has(check);
+            var pin = (Form)Field(shell,"captionPin")!;
+            await Wait(()=>Task.FromResult(pin.Visible),"native caption pin visible");
+            if (pin.Bottom>shell.PointToScreen(Point.Empty).Y+1 || pin.Right>shell.Right-60 || !shell.Bounds.Contains(pin.Bounds))
+                throw new InvalidOperationException("pin outside native caption");
+            CaptureCaption(pin);
+            var pinButton=(Button)pin.Controls[0];
+            bool original=shell.data.P.Topmost;
+            pinButton.PerformClick();
+            await Wait(()=>Task.FromResult(shell.TopMost==!original && shell.data.P.Topmost==!original),"native pin");
+            await Until("document.querySelector("+JsonSerializer.Serialize(check)+")?.checked==="+(!original?"true":"false"),"settings reflects native pin");
+            shell.Flush();
+            if(new DataStore(shell.data.Root).P.Topmost==original) throw new InvalidOperationException("pin not persisted");
+            await Click(check);
+            await Wait(()=>Task.FromResult(shell.TopMost==original && shell.data.P.Topmost==original),"settings updates pin");
+            typeof(Shell).GetMethod("Notify",System.Reflection.BindingFlags.Instance|System.Reflection.BindingFlags.NonPublic)!.Invoke(shell,["keyConflict"]);
+            await Has("#toast .toastTime");
+            await Until("(()=>{const t=document.querySelector('#toast'),r=t.getBoundingClientRect(),a=t.querySelector('i');return innerWidth-r.right<=20 && r.top<=20 && a.getAnimations().some(x=>x.effect.getTiming().duration===2000);})()","top-right toast with 2s progress",ms:1200);
+            await Capture("toast-zh",true);
+            await Until("!document.querySelector('#toast')?.childElementCount","notification elapsed",ms:2400);
         });
         await Case("EPUB sample and chapter switch", async () =>
         {
@@ -188,6 +272,26 @@ internal sealed partial class Driver
             if (!File.Exists(Path.Combine(shell.data.Root, "workspace", "drafts.json")))
                 throw new InvalidOperationException("missing native draft file");
         });
+        await Case("home recents: remove one, collapse across navigation and clear without deleting drafts", async () =>
+        {
+            await Go("home",".recentList");
+            int count = (await Js(shell.ui,"document.querySelectorAll('[data-act=recentRemove]').length")).GetInt32();
+            if(count<3) throw new InvalidOperationException("recent entries missing");
+            await Click("[data-act=recentRemove]");
+            await Until("document.querySelectorAll('[data-act=recentRemove]').length==="+(count-1),"removed one entry");
+            await Click("[data-act=recentToggle]");
+            await Until("document.querySelector('[data-act=recentToggle]')?.getAttribute('aria-expanded')==='false'","collapsed recents");
+            await SelectContent("workbench"); await Has(".cl-wb");
+            await Go("home",".hero");
+            await Until("document.querySelector('[data-act=recentToggle]')?.getAttribute('aria-expanded')==='false'","retained collapse preference");
+            shell.Flush();
+            if(new DataStore(shell.data.Root).Ui.GetValueOrDefault("shell.recentCollapsed")!="true") throw new InvalidOperationException("collapse preference not saved");
+            await Click("[data-act=recentToggle]");
+            await Click("[data-act=recentsClear]");
+            await Until("!document.querySelector('[data-act=recentRemove]')","cleared all recent entries");
+            await Go("document",".ProseMirror");
+            await Until("document.querySelector('.ProseMirror').innerText.includes('河岸观察记录')","draft retained after clearing recents");
+        });
         await Case("360 × 240, 480 × 360, 760 × 520 native window sizes", async () =>
         {
             var prior = shell.Bounds;
@@ -208,7 +312,7 @@ internal sealed partial class Driver
             finally { shell.Bounds = prior; }
         });
         await Case("normal webpage video, hide and resume with mouse, explicit workbench", MediaFlow);
-        await Case("separate automatic cover, editable hotspot and click-through opacity", async () =>
+        await Case("automatic workspace survives reentry, caption, editor changes and hiding until clicked; opacity still returns", async () =>
         {
             await Web();
             PointInside();
@@ -221,20 +325,30 @@ internal sealed partial class Driver
             await Has(".ProseMirror");
             if (!shell.site.CoreWebView2.IsMuted)
                 throw new InvalidOperationException("cover audio");
+            await Capture("auto-workspace");
+            var source = shell.site.CoreWebView2;
+            await Js(shell.site, "window.coverSession='test-river'");
             PointInside();
-            await Wait(() => Task.FromResult(shell.page == "web" && shell.site.Visible), "restore from automatic cover");
-            shell.data.P.HiddenMode = "edit";
-            await Task.Delay(400);
-            PointOutside();
-            await Wait(() => Task.FromResult(shell.state.Current == Surface.Locked), "editable cover");
-            await Has(".ProseMirror");
-            PointInside();
-            await Task.Delay(350);
-            if (shell.state.Current != Surface.Locked)
-                throw new InvalidOperationException("editing area restored original content");
+            await Task.Delay(450);
             Cursor.Position = new Point(shell.Right - 8, shell.Top + 7);
-            await Wait(() => Task.FromResult(shell.page == "web" && shell.site.Visible), "independent hotspot");
+            await Task.Delay(420);
+            if (shell.state.Current != Surface.Cover || shell.site.Visible || !source.IsMuted)
+                throw new InvalidOperationException("pointer movement exposed media");
+            shell.RestoreExplicit();
+            shell.OpenPage("web");
+            if (shell.state.Current != Surface.Cover || shell.site.Visible) throw new InvalidOperationException("automatic workspace bypass");
+            shell.OpenPage("sheet");
+            await Has(".wb-grid");
+            shell.Emergency();
+            await Wait(()=>Task.FromResult(!shell.Visible),"hidden workspace");
+            shell.RestoreExplicit();
+            await Wait(()=>Task.FromResult(shell.Visible && shell.state.Current==Surface.Cover),"workspace after re-show");
+            if (shell.site.Visible || !source.IsMuted) throw new InvalidOperationException("re-show exposed original page");
             PointInside();
+            await Click("[data-act=restore]");
+            await Wait(()=>Task.FromResult(shell.page=="web" && shell.site.Visible),"return button restored original page");
+            await Until("window.coverSession==='test-river'", "preserved web session", shell.site);
+            if (!ReferenceEquals(source,shell.site.CoreWebView2)) throw new InvalidOperationException("web session replaced");
             shell.data.P.HiddenMode = "opacity";
             shell.data.P.HiddenOpacity = 40;
             await Task.Delay(650);
@@ -323,7 +437,7 @@ internal sealed partial class Driver
         await Until("!document.querySelector('video').paused", "automatic resume", v);
         await Capture("frame-03");
         shell.data.P.AlwaysVisible = true;
-        await Click("[data-nav=workbench]");
+        await SelectContent("workbench");
         await Wait(() => Task.FromResult(shell.state.Current == Surface.Locked), "workbench locked");
         await Has(".cl-wb");
         if (!v.CoreWebView2.IsMuted)

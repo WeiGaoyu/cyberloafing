@@ -15,6 +15,19 @@ export function el(tag, attrs = {}, ...children) {
   return node;
 }
 const paths = {
+  content: "M3 4h7v7H3z M14 4h7v7h-7z M3 15h7v6H3z M14 15h7v6h-7z",
+  chevron: "m7 10 5 5 5-5",
+  right: "m9 6 6 6-6 6",
+  close: "m6 6 12 12 M18 6 6 18",
+  info: "M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 11v6 M12 7h.01",
+  folder: "M3 6h7l2 2h9v12H3z",
+  license: "M6 3h10l3 3v15H6z M9 10h7 M9 14h7",
+  update: "M20 11a8 8 0 1 0-2 6 M20 4v6h-6",
+  download: "M12 3v12m-5-5 5 5 5-5 M4 16v4h16v-4",
+  document: "M5 3h10l4 4v14H5z M14 3v5h5 M8 12h8 M8 15h8 M8 18h5",
+  sheet: "M3 4h18v16H3z M3 9h18 M3 14h18 M9 4v16 M15 9v11",
+  slides: "M3 4h18v13H3z M12 17v4 M8 21l4-3 4 3",
+  code: "m8 7-5 5 5 5 M16 7l5 5-5 5 M14 4l-4 16",
   home: "M3 10 12 3l9 7v10h-6v-7H9v7H3z",
   web: "M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0z M3 12h18 M12 3c5 5 5 13 0 18-5-5-5-13 0-18z",
   novel:

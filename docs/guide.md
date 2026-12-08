@@ -1,13 +1,39 @@
-# 使用指南 / User guide
+# 摸鱼指南 · Pocket guide
 
-**开始 / Getting started**　双击 Setup，选择语言、目录和快捷方式。首页进入网页、小说、漫画或工作台。网页可输入完整网址，Bilibili、抖音和 YouTube 可从下拉框进入。浏览工具含网页查找、收藏及站点宽度设置。Open the graphical installer, choose a language and writable folder, then launch from the Start menu. Enter a URL or select a site. The browser tools menu contains Find, bookmarks, width and zoom controls.
+## 第一次打开
 
-**窗口 / Window**　自由拖动标题栏或边框。设置可分别控制保持显示、固定位置和置顶。移出触发区域与窗口后按延迟策略收起。完全隐藏会关闭可见窗口。非零透明模式显示鼠标可穿透的静止预览。The independent rectangle and follow-window trigger are configurable. Move back into the trigger to restore. After emergency hide, leave the trigger before returning, or explicitly restore using a tray command or shortcut.
+双击 Windows 安装器，选择语言和目录。点首页旁的 **摸鱼菜单** 就能换频道。标题栏右侧的图钉和 **设置 → 窗口与触发 → 置顶** 控制同一个开关。若想一直看着内容，另选 **保持显示**。
 
-**读物 / Reading**　从书架选择文件或拖入，TXT 可确认编码，EPUB 使用目录。漫画可选图片文件夹或 CBZ。书签、章节和页码保存在当前用户数据目录。The libraries manage local copies of imports. Use chapter search and bookmarks in novels or adjust direction, display mode and zoom in comics. The original files remain in their original folder. [详细阅读说明 / Reader details](readers.md)
+| 想做的事 | 从哪里开始 |
+| --- | --- |
+| 看视频、逛网站 | 网页与视频里可输网址、选站点、加收藏。更多工具里能查找、缩放和调整页面宽度。 |
+| 读小说 | 打开示例或拖入 TXT、EPUB。乱码时可预览并选择编码。目录跳章，Aa 调整字体、行距和书签。阅读进度保存在本机。 |
+| 翻漫画 | 导入 CBZ 或含 JPG、PNG、WebP 的文件夹。可以单页、长条、从右到左阅读，支持缩放和平移。 |
+| 在工作台动手 | 文档可排版、查找、开关标尺。表格支持 A1 引用和 `=SUM(D2:D4)`，底部可以改表名。演示支持拖动对象和演讲者备注。深色代码编辑器有文件树、标签、查找替换和撤销。四种编辑器都会保存本机草稿。 |
+| 整理首页 | 最近记录旁的叉号移除单条，清空移除整份列表，旁边的箭头收起。收起状态会记住，读物、收藏和草稿继续保留。 |
 
-**工作台 / Workspace**　顶部入口、托盘或 Ctrl+Alt+W 可进入锁定状态，鼠标移动时保持编辑。使用顶栏选择文档、表格、演示或代码，点击恢复按钮返回原内容。The keyboard shortcut toggles a locked workspace. Ctrl+S saves its draft. Set the automatic cover or independent return hotspot in Window & trigger. [编辑器操作 / Editing details](workbench.md)
+## 鼠标移开以后
 
-**托盘与语言 / Tray and language**　设置 → 常规切换界面语言。托盘与快捷键可勾选命令或重新设定快捷键。Settings → General changes the interface language. The tray preview updates as you select commands. Double-click the tray icon to restore the window.
+在 **设置 → 窗口与触发** 选择触发区域、移出延时和动作。选隐藏或透明预览时，移回触发区即可返回。选工作台时，可直接移回继续编辑，也可在文档、表格、演示和代码之间切换。**只有点击工作台右上角「恢复原内容」才会回到原页面。** 原网页会话保留，离开时静音，回来后只续播应用暂停的媒体。
 
-**数据 / Data**　默认数据根为 `%LOCALAPPDATA%\cyberloafing`。设置导出用于迁移偏好，不包含网页账户和读物。设置 → 关于可检查官方 Release、阅读许可证或启动卸载。The installer keeps per-user data on upgrades, including when the program folder changes. The uninstaller lets you keep or remove each data category. See [Migration](migration.md).
+默认快捷键为 **Ctrl+Alt+Space** 显示或隐藏、**Ctrl+Alt+W** 切换手动工作台、**Ctrl+Alt+H** 立即隐藏。可在 **托盘与快捷键** 中重新分配，勾选右键菜单项目。蓝色提示出现在右上方，两秒后收起。
+
+## 安装、升级与卸载
+
+升级前从托盘退出，双击新安装器。同一 Windows 用户可以沿用或更换程序目录。设置、读物、草稿和网站会话存于 `%LOCALAPPDATA%\cyberloafing`。**设置 → 关于 → 卸载应用** 和 Windows 已安装应用都能启动向导。默认保留数据，想清理时可以分别勾选三类。安装包自带 .NET。若电脑缺少 WebView2，向导会从微软下载。
+
+## English
+
+Install the Windows x64 EXE, then use the dropdown beside **Home**. Pin the little window from the native title bar or **Settings → Window & trigger**. **Keep visible** controls what happens when the pointer leaves.
+
+- **Web & video** accepts web addresses, saved sites and favorites. Open the tools for in-page find, zoom and site-specific widths.
+- **Books** opens TXT and EPUB, including a text-encoding preview. Adjust type, jump between chapters, save bookmarks and continue at the saved position.
+- **Comics** opens CBZ and image folders. Flip single pages or scroll long strips, read in either direction, zoom and pan.
+- **Workspace** includes a formatted document with a ruler, a formula sheet with an editable name, slides with speaker notes, and a dark code editor with file tabs and search. Drafts save on this computer.
+- **Recents** supports removing one item, clearing the list and remembering a collapsed list. Your files and drafts stay on disk.
+
+In **Window & trigger**, choose the leave action and delay. Hidden windows and translucent previews can return on pointer reentry. An automatic workspace stays open when you move back, switch editors or temporarily hide the window. **Click Return to content** to return to the original session. Media you paused yourself stays paused.
+
+The default shortcuts are **Ctrl+Alt+Space** to show or hide, **Ctrl+Alt+W** for the manual workspace, and **Ctrl+Alt+H** to hide immediately. Customize them and the notification-area menu in **Tray & shortcuts**. Notices appear at the top right for two seconds.
+
+To upgrade, quit from the tray and run the installer. To remove the app, use **About → Uninstall app** or Windows Installed apps. Setup keeps per-user data by default. The removal wizard has separate choices for settings and reading progress, drafts and imported copies, and website sessions.

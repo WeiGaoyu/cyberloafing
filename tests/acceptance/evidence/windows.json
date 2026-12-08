@@ -1,6 +1,6 @@
 {
   "metadata": {
-    "startupMs": 880,
+    "startupMs": 953,
     "runtime": "158.0.4370.61",
     "system": "Microsoft Windows NT 10.0.19045.0",
     "dotnet": "10.0.15",
@@ -8,7 +8,7 @@
     "deviceDpi": 120,
     "screenCount": 2,
     "screenPx": "{Width=1920, Height=1080}",
-    "utc": "2026-12-08T08:07:44.2121782Z",
+    "utc": "2026-12-08T10:19:49.0441227Z",
     "trayMenu": {
       "width": 139,
       "height": 76,
@@ -53,21 +53,21 @@
       "header": 274,
       "inner": 274,
       "main": 123,
-      "stage": 57,
+      "stage": 27,
       "wide": 274
     },
     "layout480": {
       "header": 370,
       "inner": 370,
       "main": 209,
-      "stage": 101,
+      "stage": 76,
       "wide": 370
     },
     "layout760": {
       "header": 594,
       "inner": 594,
       "main": 327,
-      "stage": 221,
+      "stage": 184,
       "wide": 594
     }
   },
@@ -75,57 +75,67 @@
     {
       "name": "home and keyboard navigation",
       "status": "pass",
-      "ms": 4295
+      "ms": 2500
     },
     {
       "name": "English settings / custom tray commands",
       "status": "pass",
-      "ms": 3123
+      "ms": 5349
+    },
+    {
+      "name": "caption pin and settings share a persistent preference; two-second top-right notification",
+      "status": "pass",
+      "ms": 2337
     },
     {
       "name": "EPUB sample and chapter switch",
       "status": "pass",
-      "ms": 1291
+      "ms": 1288
     },
     {
       "name": "CBZ sample and next page",
       "status": "pass",
-      "ms": 1261
+      "ms": 1141
     },
     {
       "name": "real monitor working areas, coordinates and DPI",
       "status": "pass",
-      "ms": 1320
+      "ms": 1322
     },
     {
       "name": "four locked workbenches and native draft persistence",
       "status": "pass",
-      "ms": 3581
+      "ms": 3540
+    },
+    {
+      "name": "home recents: remove one, collapse across navigation and clear without deleting drafts",
+      "status": "pass",
+      "ms": 752
     },
     {
       "name": "360 \u00D7 240, 480 \u00D7 360, 760 \u00D7 520 native window sizes",
       "status": "pass",
-      "ms": 800
+      "ms": 796
     },
     {
       "name": "normal webpage video, hide and resume with mouse, explicit workbench",
       "status": "pass",
-      "ms": 8215
+      "ms": 8145
     },
     {
-      "name": "separate automatic cover, editable hotspot and click-through opacity",
+      "name": "automatic workspace survives reentry, caption, editor changes and hiding until clicked; opacity still returns",
       "status": "pass",
-      "ms": 7366
+      "ms": 7296
     },
     {
       "name": "VOD pause retained on restore and manual hide requires leave/re-enter",
       "status": "pass",
-      "ms": 5224
+      "ms": 5162
     },
     {
       "name": "two real audio tracks retain manual pause and host mute",
       "status": "pass",
-      "ms": 4271
+      "ms": 4333
     }
   ],
   "performance": [],

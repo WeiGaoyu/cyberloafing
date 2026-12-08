@@ -15,7 +15,10 @@ state.Protected=false;p.AlwaysVisible=true;state.Tick(1000,false,false,p);Check(
 state.HideNow();state.Tick(1001,true,true,p);Check(state.Current==Surface.Manual,"manual hide overrides pin and cursor");
 state.Tick(1002,false,false,p);state.Tick(1003,false,true,p);Check(state.Current==Surface.Content,"leave and enter rearms");
 p.AlwaysVisible=false;p.HiddenMode="workbench";state.Tick(1200,false,false,p);state.Tick(1300,false,false,p);Check(state.Current==Surface.Cover,"cover state");
-state.Tick(1310,true,true,p);Check(state.Current==Surface.Content,"cover returns");
+state.Tick(1310,true,true,p);Check(state.Current==Surface.Cover,"automatic workspace survives pointer reentry");
+state.Tick(1350,false,false,p);state.Tick(1400,true,true,p);Check(state.Current==Surface.Cover,"repeated hovering keeps automatic workspace");
+state.Show();Check(state.Current==Surface.Content,"explicit return restores content");
+p.HiddenMode="edit";p.Normalize();Check(p.HiddenMode=="workbench","saved automatic editor choice migrates");
 state.Lock();state.Tick(2000,true,true,p);state.Tick(3000,false,false,p);Check(state.Current==Surface.Locked,"locked workspace survives mouse moves");
 state.Show();state.Paused=true;state.Tick(4000,false,false,p);Check(state.Current==Surface.Content,"paused triggers");
 state.Paused=false;state.InSession=false;state.HideNow();state.Tick(5000,false,false,p);state.Tick(5100,false,true,p);Check(state.Current==Surface.Manual,"desktop lock");

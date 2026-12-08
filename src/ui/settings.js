@@ -38,6 +38,7 @@ export function preferencesPanel({
       el("input", {
         type: "checkbox",
         checked: p[prop],
+        "data-pref": prop,
         onchange: (e) => set(prop, e.target.checked),
         "aria-label": t(key),
       }),
@@ -79,7 +80,6 @@ export function preferencesPanel({
       ]),
       check("startup"),
       check("closeToTray"),
-      hint("readSettings"),
       actions(cmd("reset")),
     );
   if (tab === "window") {
@@ -101,10 +101,7 @@ export function preferencesPanel({
       opts(
         "hideMode",
         "hiddenMode",
-        ["hide", "opacity", "workbench", "edit"].map((v) => [
-          v,
-          t("mode." + v),
-        ]),
+        ["hide", "opacity", "workbench"].map((v) => [v, t("mode." + v)]),
       ),
       number("opacity", "hiddenOpacity", 0, 100),
       opts(
@@ -112,11 +109,7 @@ export function preferencesPanel({
         "workbench",
         ["document", "sheet", "slides", "code"].map((k) => [k, t(k)]),
       ),
-      el(
-        "p",
-        { class: "hint" },
-        t("lockHelp").replace("{shortcut}", p.editorHotkey),
-      ),
+      el("p", { class: "hint" }, t("lockHelp")),
     );
     if (p.region)
       f.append(

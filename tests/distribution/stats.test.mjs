@@ -9,8 +9,8 @@ import { apiClient, sample, update } from '../../scripts/repo-stats.mjs';
 
 const repo='Example/cyberloafing';
 const base='/repos/'+repo;
-const release={ id:11, draft:false, prerelease:false, tag_name:'v0.1.0' };
-const asset={ id:5, name:'cyberloafing-0.1.0-windows-x64-setup.exe', state:'uploaded', download_count:4 };
+const release={ id:11, draft:false, prerelease:false, tag_name:'v1.2.3' };
+const asset={ id:5, name:'cyberloafing-1.2.3-windows-x64-setup.exe', state:'uploaded', download_count:4 };
 function api(stars,downloads=4) {
   return async route=>{
     if (route===base) return {stargazers_count:stars,forks_count:2};
@@ -19,7 +19,7 @@ function api(stars,downloads=4) {
     if(route.endsWith('/11/assets?per_page=100&page=1')) return Array(99).fill({...asset,name:'source.zip'}).concat({...asset,download_count:downloads});
     if(route.endsWith('/11/assets?per_page=100&page=2')) return [
       {...asset,id:19,name:asset.name.replace('.exe','.zip'),download_count:1},
-      {...asset,id:21,name:asset.name.replace('0.1.0','9.8.7')},
+      {...asset,id:21,name:asset.name.replace('1.2.3','9.8.7')},
       {...asset,id:12,state:'new'},{...asset,id:15,name:'SHA256SUMS.txt'}
     ];
     throw new Error('unexpected route '+route);

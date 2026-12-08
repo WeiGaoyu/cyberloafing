@@ -78,7 +78,7 @@ try {
 
 Windows x64, per-user install. Choose a writable program folder. The .NET desktop runtime travels with this build. Microsoft Edge WebView2 Evergreen is shared. If it is missing, Setup runs the bundled, Microsoft-signed bootstrapper, which downloads the runtime. Existing WebView2 installations work offline. Setup shows the required disk space on the destination page. Migrating a legacy profile requires additional free space for one copy.
 
-Your local data is stored under %LOCALAPPDATA%\cyberloafing. Uninstall keeps it by default. You can separately erase preferences and reading progress, drafts and imported copies, and website sessions. The old HoverVideo data remains available for recovery. Sites may ask you to sign in again.
+Your local data is stored under %LOCALAPPDATA%\cyberloafing. Uninstall keeps it by default. You can separately erase preferences and reading progress, drafts and imported copies, and website sessions. Sites may ask you to sign in again.
 
 Web visits and manual update checks use the network. Respect content rights and local rules. Hiding a window does not prevent network or screen monitoring. Site compatibility varies. This build is unsigned.
 "
@@ -86,7 +86,7 @@ Web visits and manual update checks use the network. Respect content rights and 
 
 适用于 Windows x64，仅为当前用户安装。请选择有写入权限的程序目录。安装包自带 .NET 桌面运行时。Microsoft Edge WebView2 Evergreen 为共享运行时。若本机缺少运行时，安装器将启动随包提供、经微软签名验证的引导程序联网下载。已有运行时可离线安装。路径选择页会显示所需磁盘空间，旧版网页数据迁移另需一份副本的空间。
 
-用户数据位于 %LOCALAPPDATA%\cyberloafing。卸载默认保留数据，可分别清理设置与阅读进度、草稿与导入副本、网页登录状态及缓存。旧 HoverVideo 数据保留用于恢复，部分网站可能要求重新登录。
+用户数据位于 %LOCALAPPDATA%\cyberloafing。卸载默认保留数据，可分别清理设置与阅读进度、草稿与导入副本、网页登录状态及缓存。部分网站可能需要重新登录。
 
 网页访问与手动检查更新会联网。请遵守内容授权和所在环境的使用规则。隐藏窗口后网络和屏幕仍可被记录。网站兼容性各异。本构建未签名。
 "

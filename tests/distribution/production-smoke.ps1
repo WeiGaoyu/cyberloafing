@@ -24,9 +24,24 @@ function Run-Wizard([string]$binary,[string[]]$flags) {
     $process=Start-Process -WindowStyle Hidden -FilePath $binary -ArgumentList $flags -Wait -PassThru
     if($process.ExitCode -ne 0){throw ('Wizard exited with '+$process.ExitCode)}
 }
+# Upgrade the checksum-pinned public installer on the disposable runner.
+$previousFile=Join-Path $qa 'published-setup.exe'
+$previousUrl='https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.1.0/cyberloafing-0.1.0-windows-x64-setup.exe'
+Invoke-WebRequest -Uri $previousUrl -OutFile $previousFile -MaximumRetryCount 3
+if((Get-FileHash -LiteralPath $previousFile -Algorithm SHA256).Hash -ne '71CB72D7898F20BBF123D34F558801E954FA75500305E554B8E211CCCC3A4231'){throw 'Published upgrade fixture digest mismatch.'}
+$oldTarget=Join-Path $qa 'First install'
+Run-Wizard $previousFile @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS="!desktopicon,!startmenu"',('/DIR="'+$oldTarget+'"'),('/LOG="'+(Join-Path $qa 'prior.log')+'"'))
+if((Get-ItemProperty -LiteralPath $registry).DisplayVersion -notmatch '0\.1'){throw 'Prior installation registration was not created.'}
+$workspace=[IO.Directory]::CreateDirectory((Join-Path $data 'workspace')).FullName
+$fixtureDraft=Join-Path $workspace 'drafts.json'
+$draftText='{"workbench.v1.document":"{\"version\":1,\"data\":{\"doc\":{\"type\":\"doc\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Meet the desk fish\"}]}]}}}"}'
+[IO.File]::WriteAllText($fixtureDraft,$draftText)
 Run-Wizard $file @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS="!desktopicon,!startmenu"',('/DIR="'+$target+'"'),('/LOG="'+(Join-Path $qa 'setup.log')+'"'))
 $entry=Get-ItemProperty -LiteralPath $registry
 if([IO.Path]::GetFullPath($entry.InstallLocation).TrimEnd('\') -ne $target){throw 'Wrong production registry location.'}
+if($entry.DisplayVersion -notmatch [regex]::Escape($meta.displayVersion.TrimStart('v')) -or
+    [IO.File]::ReadAllText($fixtureDraft) -ne $draftText -or (Test-Path -LiteralPath (Join-Path $oldTarget 'cyberloafing.exe'))){throw 'Upgrade lost the draft, retained an obsolete executable, or registered the wrong version.'}
+Write-Output 'Published installer upgraded in place under one AppId, relocated the executable and retained the saved draft.'
 $uninstaller=Get-RegisteredUninstaller $entry.UninstallString $maintenance
 $dotnet=Join-Path $root '.tools/dotnet/dotnet.exe'
 if(!(Test-Path -LiteralPath $dotnet)){$dotnet=(Get-Command dotnet.exe -ErrorAction Stop).Source}

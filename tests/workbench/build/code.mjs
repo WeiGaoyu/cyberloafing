@@ -13,7 +13,8 @@ export {
   isolateHistory,
   indentWithTab,
 } from '@codemirror/commands';
-export { syntaxHighlighting, defaultHighlightStyle, bracketMatching } from '@codemirror/language';
+export { syntaxHighlighting, HighlightStyle, bracketMatching } from '@codemirror/language';
 export { javascript } from '@codemirror/lang-javascript';
 export { json } from '@codemirror/lang-json';
 export { markdown } from '@codemirror/lang-markdown';
+export { tags } from '@lezer/highlight';

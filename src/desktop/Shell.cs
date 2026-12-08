@@ -19,7 +19,8 @@ internal sealed partial class Shell : Form
     readonly Label loading = new() { Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, Text = "cyberloafing", BackColor = Color.FromArgb(247, 250, 253) };
     readonly Ghost ghost = new();
     readonly NotifyIcon tray = new();
-    readonly ContextMenuStrip menu = new();
+    readonly TrayMenu menu = new();
+    readonly CaptionPin captionPin;
     readonly System.Windows.Forms.Timer timer = new() { Interval = 40 }, saver = new() { Interval = 280 };
     readonly HashSet<string> dirty = [];
     internal readonly RemoteSession remote;
@@ -28,10 +29,11 @@ internal sealed partial class Shell : Form
     TaskCompletionSource<bool>? flushAck;
     long grace, routeId;
     int interaction, header = 96;
-    bool dragging, domBusy, exiting, initialized, keysReady, lockedByRule, systemLocked;
+    bool dragging, domBusy, exiting, initialized, keysReady, systemLocked;
     Rectangle normalBounds;
     long fullyHiddenAt;
-    bool localSuspendAttempt, restoreLocked;
+    bool localSuspendAttempt;
+    Surface? parkedWorkbench;
     Preferences P => data.P;
     string T(string key) => Catalog.Text(P.Language, key);
     internal Shell(DataStore data)
@@ -46,6 +48,9 @@ internal sealed partial class Shell : Form
         Bounds = Clamp(P.Window?.Rect ?? DefaultBounds());
         normalBounds = Bounds;
         TopMost = P.Topmost;
+        captionPin = new CaptionPin(this, ToggleTopmost);
+        VisibleChanged += (_, _) => SyncCaptionPin();
+        Activated += (_, _) => SyncCaptionPin();
         Controls.Add(ui);
         Controls.Add(viewport);
         viewport.Controls.Add(site);
@@ -66,6 +71,7 @@ internal sealed partial class Shell : Form
         tray.Icon = new Icon(Path.Combine(AppContext.BaseDirectory, "tray.ico"));
         tray.Text = Text;
         tray.ContextMenuStrip = menu;
+        Application.AddMessageFilter(menu);
         tray.DoubleClick += (_, _) => RestoreExplicit();
         menu.Opening += (_, args) =>
         {
@@ -75,11 +81,11 @@ internal sealed partial class Shell : Form
         };
         menu.Closed += (_, _) => grace = Environment.TickCount64 + 250;
         Shown += async (_, _) => { await StartPanel(); };
-        Resize += (_, _) => { LayoutRemote(); SaveBounds(); };
-        LocationChanged += (_, _) => SaveBounds();
+        Resize += (_, _) => { LayoutRemote(); SaveBounds(); SyncCaptionPin(); };
+        LocationChanged += (_, _) => { SaveBounds(); SyncCaptionPin(); };
         ResizeBegin += (_, _) => dragging = true;
         ResizeEnd += (_, _) => { dragging = false; SaveBounds(); };
-        DpiChanged += (_, _) => BeginInvoke(() => { Bounds = Clamp(Bounds); LayoutRemote(); });
+        DpiChanged += (_, _) => BeginInvoke(() => { Bounds = Clamp(Bounds); LayoutRemote(); SyncCaptionPin(); });
         timer.Tick += (_, _) => TickWindow();
         saver.Tick += (_, _) => Flush();
         SystemEvents.SessionSwitch += OnSession;
@@ -255,21 +261,17 @@ internal sealed partial class Shell : Form
             SuspendLocal();
         timer.Interval = !Visible ? 75 : state.Current == Surface.Locked || page is "home" or "settings" or "about" ? 120 : 40;
         state.Protected = interaction > 0 || menu.Visible || dragging || domBusy || now < grace || (page is "settings" or "about" or "webtools" or "home" && state.Current is Surface.Content or Surface.Waiting);
-        if (lockedByRule && state.Current == Surface.Locked && state.Armed && !state.Protected && new Rectangle(normalBounds.Right - 22, normalBounds.Top, 22, 22).Contains(point))
-        {
-            RestoreExplicit();
-            return;
-        }
         var was = state.Current;
         state.Tick(now, Visible && Bounds.Contains(point), area.Contains(point), P);
         if (was != state.Current)
             ApplyState(was);
     }
-    internal void RestoreExplicit()
+    internal void RestoreExplicit(bool leaveAutomaticWorkspace = false)
     {
         if (systemLocked)
             return;
         var old = state.Current;
+        if (old == Surface.Cover && !leaveAutomaticWorkspace) return;
         state.Show();
         state.Armed = true;
         grace = Environment.TickCount64 + 450;
@@ -277,11 +279,23 @@ internal sealed partial class Shell : Form
         if (!Visible)
             Show();
     }
+    void SyncCaptionPin()
+    {
+        if (!exiting && !IsDisposed) captionPin.Sync(P.Topmost, T(P.Topmost ? "unpinWindow" : "pinWindow"));
+    }
+    void ToggleTopmost()
+    {
+        P.Topmost = !P.Topmost;
+        TopMost = P.Topmost;
+        Mark("prefs");
+        SendPrefs();
+        SyncCaptionPin();
+    }
     internal void Emergency()
     {
         var was = state.Current;
         if (was != Surface.Manual)
-            restoreLocked = was == Surface.Locked;
+            parkedWorkbench = (was is Surface.Locked or Surface.Cover) ? was : null;
         state.HideNow();
         ApplyState(was);
     }
@@ -319,15 +333,21 @@ internal sealed partial class Shell : Form
     {
         if (systemLocked)
             return;
+        bool automatic = state.Current == Surface.Cover || parkedWorkbench == Surface.Cover;
+        if (automatic && !Commands.Editor(next))
+        {
+            RestoreExplicit();
+            return;
+        }
         Shield();
         WakePanel();
-        restoreLocked = false;
+        parkedWorkbench = null;
         if (Commands.Editor(next))
         {
             if (!Commands.Editor(page))
                 previous = page is "web" or "novel" or "comic" ? page : "home";
             P.Workbench = next;
-            state.Lock();
+            state.Lock(automatic);
         }
         else
         {
@@ -339,7 +359,6 @@ internal sealed partial class Shell : Form
         if (!Visible)
             Show();
         state.Armed = true;
-        lockedByRule = false;
         grace = Environment.TickCount64 + 500;
         Route(next, recent);
     }
@@ -367,23 +386,21 @@ internal sealed partial class Shell : Form
         ghost.Hide();
         if (!Visible)
             Show();
-        if (was == Surface.Manual && restoreLocked)
+        if (was == Surface.Manual && parkedWorkbench is Surface parked)
         {
-            restoreLocked = false;
-            state.Lock();
+            parkedWorkbench = null;
+            state.Lock(parked == Surface.Cover);
             return;
         }
         if (next is Surface.Cover or Surface.Locked)
         {
             if (!Commands.Editor(page))
                 previous = page;
-            lockedByRule = next == Surface.Locked;
             Route(P.Workbench);
             return;
         }
         if (was is Surface.Locked or Surface.Cover)
         {
-            lockedByRule = false;
             Route(previous);
             return;
         }
@@ -544,6 +561,8 @@ internal sealed partial class Shell : Form
         Flush();
         foreach (int id in new[] { 11, 12, 13 })
             HotKeys.UnregisterHotKey(Handle, id);
+        Application.RemoveMessageFilter(menu);
+        captionPin.Dispose();
         tray.Visible = false;
         tray.Dispose();
         menu.Dispose();

@@ -1,7 +1,16 @@
 {
-  "editorHotkey": ["全局工作台锁定 / 恢复", "Global workspace lock / return"],
-  "hideHotkey": ["全局立即隐藏", "Global emergency hide"],
-  "quitUnsaved": ["有更改未能确认保存，仍然退出？", "Some changes could not be confirmed saved. Quit anyway?"],
+  "editorHotkey": [
+    "全局工作台锁定 / 恢复",
+    "Global workspace lock / return"
+  ],
+  "hideHotkey": [
+    "全局立即隐藏",
+    "Global emergency hide"
+  ],
+  "quitUnsaved": [
+    "有更改未能确认保存，仍然退出？",
+    "Some changes could not be confirmed saved. Quit anyway?"
+  ],
   "home": [
     "首页",
     "Home"
@@ -67,8 +76,8 @@
     "Opening…"
   ],
   "homeTitle": [
-    "继续使用",
-    "Continue"
+    "摸会儿鱼",
+    "Time for a break"
   ],
   "openWeb": [
     "打开网页",
@@ -91,12 +100,12 @@
     "Local content"
   ],
   "recent": [
-    "最近内容",
-    "Recent items"
+    "最近打开",
+    "Recently opened"
   ],
   "emptyRecent": [
-    "打开网页或导入读物后，可以在这里继续。",
-    "Open a page or import a book to continue here."
+    "看过的网页和读物，会在这里等你。",
+    "Your pages and reads will turn up here."
   ],
   "recentWeb": [
     "上次浏览",
@@ -142,9 +151,18 @@
     "网页内查找",
     "Find on page"
   ],
-  "findPrevious": ["上一个匹配项", "Previous match"],
-  "findNext": ["下一个匹配项", "Next match"],
-  "findNone": ["无匹配", "No matches"],
+  "findPrevious": [
+    "上一个匹配项",
+    "Previous match"
+  ],
+  "findNext": [
+    "下一个匹配项",
+    "Next match"
+  ],
+  "findNone": [
+    "无匹配",
+    "No matches"
+  ],
   "copy": [
     "复制链接",
     "Copy link"
@@ -278,12 +296,8 @@
     "Translucent still preview"
   ],
   "mode.workbench": [
-    "自动工作台遮罩",
-    "Automatic workspace cover"
-  ],
-  "mode.edit": [
-    "锁定可编辑工作台",
-    "Lock editable workspace"
+    "移开时打开工作台",
+    "Open workspace when I leave"
   ],
   "opacity": [
     "隐藏不透明度（0% 完全不可见，100% 完全可见）",
@@ -310,8 +324,8 @@
     "Default workspace"
   ],
   "lockHelp": [
-    "锁定后可持续编辑。点击“恢复原内容”或按 {shortcut} 返回。自动锁定时也可将鼠标移入窗口右上角的小热点返回。",
-    "Edit while locked. Choose Return to content or press {shortcut}. After an automatic lock, moving into the small upper-right window hotspot also restores your content."
+    "鼠标移回来仍可编辑。点击工作台右上角的“恢复原内容”才会回去。",
+    "Keep editing when the pointer returns. Choose Return to content in the upper-right corner to go back."
   ],
   "resume": [
     "自动续播由应用暂停的媒体",
@@ -390,8 +404,8 @@
     "Ctrl+Alt+W locks or restores the workspace. Ctrl+Alt+H hides immediately."
   ],
   "keyConflict": [
-    "快捷键不可用或已被占用，请在托盘与快捷键设置中更换。",
-    "A shortcut is unavailable or already in use. Check Tray & shortcuts."
+    "这个快捷键已经有人在用啦，可在“托盘与快捷键”里换一个。",
+    "That shortcut is already in use. Pick another in Tray & shortcuts."
   ],
   "invalidUrl": [
     "请输入有效的 HTTP 或 HTTPS 网址。",
@@ -482,8 +496,8 @@
     "Drafts and reading progress stay on this PC. Web browsing and update checks use the network. System administrators, network operators and screen recordings may still observe activity."
   ],
   "brandLine": [
-    "本地优先的 Windows 悬浮阅读与工作工具",
-    "A local-first floating browser, reader and workspace for Windows"
+    "视频、小说、漫画，今天想摸哪条鱼？",
+    "A video, a chapter, a comic. Pick your kind of break."
   ],
   "safeExport": [
     "偏好导出仅含设置与站点入口。登录数据、阅读内容、历史和工作台草稿保存在本机。",
@@ -569,10 +583,6 @@
     "当前",
     "Current"
   ],
-  "hotspot": [
-    "恢复",
-    "Return"
-  ],
   "emptyBook": [
     "本地书架",
     "Local library"
@@ -585,8 +595,48 @@
     "触发矩形",
     "Trigger rectangle"
   ],
-  "readSettings": [
-    "阅读选项位于对应阅读器工具栏。",
-    "Reading preferences are in each reader’s toolbar."
+  "pinWindow": [
+    "置顶",
+    "Pin on top"
+  ],
+  "unpinWindow": [
+    "取消置顶",
+    "Unpin window"
+  ],
+  "contentMenu": [
+    "摸鱼菜单",
+    "Break menu"
+  ],
+  "clearRecents": [
+    "清空列表",
+    "Clear list"
+  ],
+  "removeRecent": [
+    "移除「{item}」",
+    "Remove “{item}”"
+  ],
+  "localDraft": [
+    "本地草稿",
+    "Local draft"
+  ],
+  "projectLicense": [
+    "项目许可",
+    "Project license"
+  ],
+  "credits": [
+    "作者与署名",
+    "Credits"
+  ],
+  "thirdParty": [
+    "第三方组件",
+    "Third-party software"
+  ],
+  "artCredits": [
+    "插画与素材",
+    "Art and assets"
+  ],
+  "aboutLocal": [
+    "书签、阅读进度和工作台草稿都收在这台电脑里。",
+    "Your bookmarks, reading progress and drafts live on this PC."
   ]
 }

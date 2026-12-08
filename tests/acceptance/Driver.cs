@@ -136,7 +136,7 @@ internal sealed partial class Driver
         catch (Exception e) { failures++; var reason = e.Message.Replace(shell.data.Root, "<isolated profile>"); checks.Add(new { name, status = "fail", reason, ms = clock.ElapsedMilliseconds }); Console.WriteLine("FAIL " + name + " " + reason); }
     }
     void Save(string name, object value) => File.WriteAllText(Path.Combine(output, name), JsonSerializer.Serialize(value, json));
-    async Task Capture(string name)
+    async Task Capture(string name, bool withToast = false)
     {
         var screen = Screen.PrimaryScreen!.WorkingArea;
         int w = Math.Min(900, screen.Width - 40), h = Math.Min(660, screen.Height - 40);
@@ -148,7 +148,7 @@ internal sealed partial class Driver
             if (shell.Bounds != target)
                 shell.Bounds = target;
         }
-        await Until("!document.querySelector('#toast')?.textContent", "wait for transient status", shell.ui, 6500);
+        if (!withToast) await Until("!document.querySelector('#toast')?.textContent", "wait for transient status", shell.ui, 6500);
         await Task.Delay(220);
         if (!shell.Visible)
             throw new InvalidOperationException("Window hidden before capture");

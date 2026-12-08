@@ -7,36 +7,45 @@ export function el(tag, cls, value) {
   return node;
 }
 export function button(label, glyph, fn) {
-  const b = el('button', 'wb-button', glyph || label);
-  b.type = 'button';
+  const b = el("button", "wb-button", glyph || label);
+  b.type = "button";
   b.title = label;
-  b.setAttribute('aria-label', label);
-  b.addEventListener('click', fn);
+  b.setAttribute("aria-label", label);
+  b.addEventListener("click", fn);
   return b;
 }
 export function select(label, entries, value, fn) {
-  const s = el('select', 'wb-select');
-  s.setAttribute('aria-label', label);
+  const s = el("select", "wb-select");
+  s.setAttribute("aria-label", label);
   s.title = label;
   for (const [key, caption] of entries) {
-    const o = el('option', '', caption);
+    const o = el("option", "", caption);
     o.value = key;
     s.add(o);
   }
   s.value = value;
-  s.addEventListener('change', () => fn(s.value));
+  s.addEventListener("change", () => fn(s.value));
   return s;
 }
-export function input(label, type = 'text') {
-  const i = el('input', 'wb-input');
+export function input(label, type = "text") {
+  const i = el("input", "wb-input");
   i.type = type;
-  i.setAttribute('aria-label', label);
+  i.setAttribute("aria-label", label);
   i.placeholder = label;
   return i;
 }
+export function ribbonGroup(label, ...controls) {
+  const group = el("div", "wb-group");
+  group.setAttribute("role", "group");
+  group.setAttribute("aria-label", label);
+  const row = el("div", "wb-group-row");
+  row.append(...controls);
+  group.append(row, el("small", "wb-group-label", label));
+  return group;
+}
 export function separator() {
-  const s = el('span', 'wb-divider');
-  s.setAttribute('aria-hidden', 'true');
+  const s = el("span", "wb-divider");
+  s.setAttribute("aria-hidden", "true");
   return s;
 }
 export function clamp(x, lo, hi) {
@@ -46,7 +55,7 @@ const pending = new WeakMap();
 export class Draft {
   constructor(storage, kind, status, notify, tr) {
     this.storage = storage;
-    this.key = 'workbench.v1.' + kind;
+    this.key = "workbench.v1." + kind;
     this.status = status;
     this.notify = notify;
     this.tr = tr;
@@ -67,7 +76,8 @@ export class Draft {
       this.originalRaw = this.storage.getItem(this.key);
       if (this.originalRaw != null) {
         const v = JSON.parse(this.originalRaw);
-        if (v?.version !== 1 || !v.data || typeof v.data !== 'object') throw Error('schema');
+        if (v?.version !== 1 || !v.data || typeof v.data !== "object")
+          throw Error("schema");
         this.value = v.data;
         return this.value;
       }
@@ -80,20 +90,23 @@ export class Draft {
   backup() {
     try {
       if (this.originalRaw !== null) {
-        this.storage.setItem(this.key + '.backup.' + Date.now(), this.originalRaw);
+        this.storage.setItem(
+          this.key + ".backup." + Date.now(),
+          this.originalRaw,
+        );
         this.originalRaw = null;
-        this.notify(this.tr('recovered'));
+        this.notify(this.tr("recovered"));
       }
     } catch {
       this.protect = true;
-      this.notify(this.tr('storageError'));
+      this.notify(this.tr("storageError"));
     }
   }
   change(value) {
     this.value = value;
     this.dirty = true;
     this.recovery.set(this.key, value);
-    this.status('saving');
+    this.status("saving");
     clearTimeout(this.timer);
     this.timer = setTimeout(() => this.flush(), 180);
   }
@@ -101,17 +114,20 @@ export class Draft {
     clearTimeout(this.timer);
     if (!this.dirty) return true;
     try {
-      if (this.protect) throw Error('backup');
-      this.storage.setItem(this.key, JSON.stringify({ version: 1, data: this.value }));
+      if (this.protect) throw Error("backup");
+      this.storage.setItem(
+        this.key,
+        JSON.stringify({ version: 1, data: this.value }),
+      );
       this.dirty = false;
       this.notified = false;
       this.recovery.delete(this.key);
-      this.status('saved');
+      this.status("saved");
       return true;
     } catch {
-      this.status('unsaved');
+      this.status("unsaved");
       if (!this.notified) {
-        this.notify(this.tr('storageError'));
+        this.notify(this.tr("storageError"));
         this.notified = true;
       }
       return false;
@@ -137,7 +153,8 @@ export class History {
     if (entry !== this.past.at(-1)) this.past.push(entry);
     while (
       this.past.length > 40 ||
-      (this.past.length > 1 && this.past.reduce((n, s) => n + s.length, 0) > 1500000)
+      (this.past.length > 1 &&
+        this.past.reduce((n, s) => n + s.length, 0) > 1500000)
     )
       this.past.shift();
     this.future = [];
@@ -158,26 +175,29 @@ export function hotkey(e, key) {
   return (e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === key;
 }
 export function setPressed(b, active) {
-  b.setAttribute('aria-pressed', String(!!active));
+  b.setAttribute("aria-pressed", String(!!active));
 }
 export function findFrom(text, query, start, reverse = false) {
   if (!query) return null;
-  const escaped = query.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, '\\$&');
-  const matches = Array.from(text.matchAll(new RegExp(escaped, 'giu')));
+  const escaped = query.replace(/[.*+?^$\x7b\x7d()|[\]\\]/g, "\\$&");
+  const matches = Array.from(text.matchAll(new RegExp(escaped, "giu")));
   const match = reverse
-    ? (matches.filter((m) => m.index + m[0].length <= start).at(-1) ?? matches.at(-1))
+    ? (matches.filter((m) => m.index + m[0].length <= start).at(-1) ??
+      matches.at(-1))
     : (matches.find((m) => m.index >= start) ?? matches[0]);
-  return match ? { from: match.index, to: match.index + match[0].length } : null;
+  return match
+    ? { from: match.index, to: match.index + match[0].length }
+    : null;
 }
 export function searchBar(tr, withReplace, callbacks) {
-  const row = el('div', 'wb-search');
+  const row = el("div", "wb-search");
   row.hidden = true;
-  const q = input(tr('searchText')),
-    r = input(tr('replacement')),
-    result = el('span', 'wb-find-result');
-  result.setAttribute('role', 'status');
+  const q = input(tr("searchText")),
+    r = input(tr("replacement")),
+    result = el("span", "wb-find-result");
+  result.setAttribute("role", "status");
   const run = (rev) => {
-    result.textContent = callbacks.next(q.value, rev) ? '' : tr('noMatch');
+    result.textContent = callbacks.next(q.value, rev) ? "" : tr("noMatch");
   };
   const close = () => {
     row.hidden = true;
@@ -185,21 +205,23 @@ export function searchBar(tr, withReplace, callbacks) {
   };
   row.append(
     q,
-    button(tr('previous'), '↑', () => run(true)),
-    button(tr('next'), '↓', () => run(false)),
+    button(tr("previous"), "↑", () => run(true)),
+    button(tr("next"), "↓", () => run(false)),
   );
   if (withReplace)
     row.append(
       r,
-      button(tr('replace'), null, () => callbacks.replace(q.value, r.value)),
-      button(tr('replaceAll'), null, () => callbacks.replaceAll(q.value, r.value)),
+      button(tr("replace"), null, () => callbacks.replace(q.value, r.value)),
+      button(tr("replaceAll"), null, () =>
+        callbacks.replaceAll(q.value, r.value),
+      ),
     );
-  row.append(result, button(tr('close'), '×', close));
-  row.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') {
+  row.append(result, button(tr("close"), "×", close));
+  row.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") {
       e.preventDefault();
       close();
-    } else if (e.key === 'Enter' && !e.isComposing) {
+    } else if (e.key === "Enter" && !e.isComposing) {
       e.preventDefault();
       run(e.shiftKey);
     }

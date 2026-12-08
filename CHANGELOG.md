@@ -1,9 +1,12 @@
-# Changelog
+# 摸鱼更新日记 · Release notes
 
-## 0.1.0 · 2026-12-08
+## v0.2.0
 
-* New cyberloafing product line, bilingual Windows shell and separate external website profile.
-* TXT/EPUB and comic library, four offline editable workspaces, per-site browsing layout and a configurable tray.
-* Current-user graphical installer, selective uninstall and legacy HoverVideo migration.
-* 支持把 HoverVideo 1.0.0 与 V0.2 的已有设置、窗口位置及网站数据迁移到新产品线。
-* [双语更新说明 / Bilingual release notes](docs/release-notes-v0.1.0.md) · [Windows 实测 / Windows validation](docs/windows-acceptance.md)
+- 首页旁边用一个菜单切换网页、小说、漫画和工作台。最近记录可以逐条删除、清空或收起。
+- 鼠标移走切出的工作台会一直等你。只有点右上角「恢复原内容」，它才交回原来的页面。标题栏多了一颗图钉，托盘菜单给小鱼留出了位置。
+- 文档有纸张和标尺，表格能给工作表改名，幻灯片能写演讲者备注，代码编辑器有深色文件树。四个工作台都能离线编辑并保存。
+- 两秒的小蓝提示移到了右上角。中英文设置会随窗口宽度重排，关于页换了新装，小鱼也长出了分层的尾鳍。
+
+One channel menu, a title-bar pin and tidier recents make the little window easier to use. The automatic workspace stays put until you click **Return to content**. Its editors now have a page ruler, worksheet names, speaker notes and a dark code explorer. The mint fish has a new hand-drawn look, with blue two-second notices and responsive settings in both languages.
+
+[Windows x64 downloads](https://github.com/WeiGaoyu/cyberloafing/releases/latest) · [使用指南 / Pocket guide](docs/guide.md)

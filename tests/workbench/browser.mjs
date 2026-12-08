@@ -204,6 +204,32 @@ test('code edits, syntax, file tabs, find/replace and undo history per file', as
   assert.equal(await page.getByRole('tab', { selected: true }).innerText(), 'ideas.md');
   assert.match(await code.innerText(), /A local draft/);
 });
+test('ribbon, workbook title, speaker notes and Explorer operate on the live draft', async () => {
+  await open('document');
+  await page.getByRole('button', {name:'View',exact:true}).click();
+  await page.getByRole('button',{name:'Zoom in',exact:true}).click();
+  assert.equal(await page.locator('.wb-zoom-value').innerText(),'110%');
+  await page.getByRole('button',{name:'Ruler',exact:true}).click();
+  assert.equal(await page.locator('.wb-ruler').isVisible(),false);
+  await remount('sheet');
+  const sheet=page.getByRole('textbox',{name:'Rename sheet'});
+  await sheet.fill('Lunch budget'); await sheet.press('Enter');
+  await remount('slides');
+  await page.locator('.wb-slide-notes summary').click();
+  await page.getByRole('textbox',{name:'Speaker notes'}).fill('Pause at the pier');
+  await remount('sheet');
+  assert.equal(await sheet.inputValue(),'Lunch budget');
+  await remount('slides');
+  await page.locator('.wb-slide-notes summary').click();
+  assert.equal(await page.getByRole('textbox',{name:'Speaker notes'}).inputValue(),'Pause at the pier');
+  await remount('code');
+  const tree=page.locator('.wb-file-list');
+  const toggle=page.getByRole('button',{name:'Toggle file explorer'});
+  await toggle.click(); assert.equal(await tree.isVisible(),false);
+  await toggle.click(); assert.equal(await tree.isVisible(),true);
+  await page.getByRole('button',{name:'Search current file'}).click();
+  assert.equal(await page.getByRole('textbox',{name:'Search text'}).isVisible(),true);
+});
 test('four editors fit a 360×240 workspace and keep all tools reachable offline', async () => {
   await page.setViewportSize({ width: 360, height: 240 });
   for (const kind of ['document', 'sheet', 'slides', 'code']) {

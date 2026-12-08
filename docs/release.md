@@ -22,16 +22,6 @@ The build restores the locked dependencies, publishes self-contained `win-x64`, 
 | 桌面功能 / Desktop | 关键窗口、媒体、阅读、编辑检查通过，真实截图和已知限制已核对 |
 | 发布物 / Assets | EXE、ZIP、SHA256SUMS，ZIP 内 EXE 哈希与独立资产一致，署名与许可完整 |
 
-通过发布门槛后，维护者在核实账户下创建 `v0.1.0` Release，附中英更新说明与三个资产。下载公开的 EXE 和 ZIP 再次核对 SHA-256，并手动运行每日统计。验证完成后检查两版 README 的下载与统计入口。
+在 Windows 工作流通过后，从该次运行取回 EXE、ZIP、SHA256SUMS.txt，用 `scripts/verify-release.ps1 -Directory` 验证。以同一提交创建稳定标签，上传三个资产，再用 `scripts/verify-release.ps1 -Public` 从公开下载地址重新核对。手动触发每日统计可更新下载记录。
 
-The read-only Windows workflow builds and tests pull requests and uploads release candidates. A passing CI build provides separate evidence from interactive Windows acceptance. Publish from the verified account after the acceptance report and asset review. After publishing, run `./scripts/verify-release.ps1 -Public` to fetch the stable release, verify its downloaded checksums and compare the independent and zipped EXEs. Trigger the statistics workflow and check the resulting history and README links.
-
-## 安装器验收记录
-
-2026-12-08，在 Windows 10 x64 build 19045 和 WebView2 158.0.4370.61 上，先用测试载荷验证安装机制，再用实际自包含桌面应用载荷重跑。QA 安装器采用每次独立的 AppId、注册表、快捷方式、程序路径和合成网页数据。真实产品载荷通过了全新安装、V0.2 和 1.0.0 迁移、活动单实例与文件锁阻止安装并在解除后重试、中文空格路径重装与迁移、快捷方式与自启更新，以及三类数据分类卸载。标准发行候选安装器的中英文欢迎页另行实拍。
-
-The isolated installer test checks fresh install, HKCU registration and shortcuts, V0.2 migration, preserved original data, same-directory reinstall, relocation with a Chinese/space-containing path, default retention and separate deletion of each of the three data groups. The distribution unit tests additionally exercise legacy 1.0.0 settings, corrupt fields, locked-profile rollback and retry, corrupt payload detection, prior-file restoration, and refusal to overwrite unrelated files. The missing-runtime download path requires a machine without WebView2 to exercise it end to end. [Microsoft WebView2 distribution](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) · [Inno Setup downloads](https://jrsoftware.org/inno-setup/downloads)
-
-2026-12-08，GitHub 托管的 Windows Server 2025（build 26100）在全新用户环境中安装正式 AppId 的发行候选，启动已安装的 `cyberloafing.exe` 和 WebView2，正常关闭，再使用系统登记的卸载器卸载。第二次安装后，测试从注册的安装目录运行产品入口，依次点击“设置 → 关于 → 卸载应用”并接受原生确认。应用退出后，测试确认已登记的 Inno 卸载向导展示三个默认未勾选的数据类别，随后取消并检查程序仍在。[Windows 验收日志](https://github.com/WeiGaoyu/cyberloafing/actions/runs/48018287518/job/147312672348)
-
-On December 8, 2026, a clean Windows Server 2025 runner installed the production AppId, launched the installed executable and WebView2, closed it normally and used the registered system uninstaller. After a second installation, the test ran the product's original entry point from the registered directory, clicked **Settings → About → Uninstall app**, and accepted the native confirmation. It observed the app exit and the registered Inno wizard open with all three data categories unchecked. Cancelling the wizard preserved the installation. [Windows acceptance log](https://github.com/WeiGaoyu/cyberloafing/actions/runs/48018287518/job/147312672348)
+The disposable Windows runner installs a checksum-pinned published installer, upgrades it with the candidate under the same AppId and checks the saved draft after changing folders. It then launches the installed executable, checks the registered removal command, exercises the graphical uninstall entry point and verifies default data retention. [Windows workflow](https://github.com/WeiGaoyu/cyberloafing/actions/workflows/windows.yml)

@@ -1,6 +1,6 @@
 # 来源边界与数据恢复复核 / Source boundaries and recovery
 
-2026-12-08，Windows x64 10.0.19045，Microsoft Edge / WebView2 Runtime 158.0.4370.61。复核使用原创样例、隔离 Profile 和临时状态目录。这里记录 v0.1 的检查对象、观察结果及尚未覆盖的条件。
+2026-12-08，Windows x64 10.0.19045，Microsoft Edge / WebView2 Runtime 158.0.4370.61。复核使用原创样例、隔离 Profile 和临时状态目录。以下为本机配置下复核的读取、写入和恢复边界。
 
 | 边界 | 代码与实测结果 |
 | --- | --- |
