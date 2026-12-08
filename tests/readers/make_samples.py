@@ -1,6 +1,6 @@
-"""Draw the three original A Bottle at Sea plates bundled with cyberloafing."""
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Wei Gaoyu
+# Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
+"""Draw the three original A Bottle at Sea plates bundled with cyberloafing."""
 from math import sin, pi
 from pathlib import Path
 from random import Random

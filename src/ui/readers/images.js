@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 import {fail,limits,openArchive} from './archive.js';
 
 export const imagePath=name=>/\.(?:png|jpe?g|webp)$/i.test(name) && !/(?:^|\/)(?:__MACOSX|\.[^/]*)(?:\/|$)/.test(name);

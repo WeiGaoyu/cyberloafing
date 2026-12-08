@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
@@ -80,6 +80,13 @@ test('reader state uses the supplied storage adapter and tolerates corrupt JSON'
   const a=preferences(adapter,'novel'),b=preferences(adapter,'comic');a.write('progress.42',{chapter:'text',key:'t105',offset:5});
   assert.equal(a.read('progress.42').key,'t105');assert.deepEqual(b.read('progress.42'),{});
   saved.set('reader.v1.novel.style','{');assert.deepEqual(a.read('style',{size:18}),{size:18});
+});
+test('a rejected write remains available across remount and retries before exit',()=>{
+  const memory=new Map();let full=true,warning=0;
+  const store={getItem:key=>memory.get(key)??null,setItem:(key,value)=>{if(full)throw Error('quota');memory.set(key,value);},removeItem:key=>memory.delete(key)};
+  const one=preferences(store,'novel',()=>warning++);assert.equal(one.write('marks.book',[{chapter:'intro'}]),false);
+  const two=preferences(store,'novel');assert.equal(two.flush(),false);assert.equal(two.read('marks.book')[0].chapter,'intro');
+  full=false;assert.equal(two.flush(),true);assert.equal(warning,1);assert.ok(memory.has('reader.v1.novel.marks.book'));
 });
 test('reimporting a retained original recovers the same ID, distinct bytes get distinct IDs',async()=>{
   const file=new Blob(['shore']);

@@ -10,7 +10,11 @@ A floating Windows browser, reader and offline workspace for short breaks. Move 
 
 [![Windows build](https://github.com/WeiGaoyu/cyberloafing/actions/workflows/windows.yml/badge.svg)](https://github.com/WeiGaoyu/cyberloafing/actions/workflows/windows.yml) [![Apache 2.0](https://img.shields.io/badge/license-Apache--2.0-2563eb)](LICENSE)
 
-**v0.1 (0.1.0) · Windows x64 · free and open source.** This is a release candidate. The Releases page identifies stable versions. Windows installers are unsigned.
+[![Stars](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FWeiGaoyu%2Fcyberloafing%2Fmetrics%2Fhistory.json&query=%24.samples%5B-1%3A%5D.stars&label=stars)](https://github.com/WeiGaoyu/cyberloafing/tree/metrics) [![Forks](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FWeiGaoyu%2Fcyberloafing%2Fmetrics%2Fhistory.json&query=%24.samples%5B-1%3A%5D.forks&label=forks)](https://github.com/WeiGaoyu/cyberloafing/tree/metrics) [![Installer downloads](https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FWeiGaoyu%2Fcyberloafing%2Fmetrics%2Fhistory.json&query=%24.samples%5B-1%3A%5D.downloads&label=downloads)](https://github.com/WeiGaoyu/cyberloafing/tree/metrics)
+
+**cyberloafing v0.1 (0.1.0) · Windows x64 · free and open source.** Double-click the downloaded EXE to install. The installer is unsigned.
+
+[Download Setup EXE](https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.1.0/cyberloafing-0.1.0-windows-x64-setup.exe) · [Setup ZIP](https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.1.0/cyberloafing-0.1.0-windows-x64-setup.zip) · [SHA-256 checksums](https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.1.0/SHA256SUMS.txt) · [v0.1.0 release notes](docs/release-notes-v0.1.0.md)
 
 ## Using the app
 
@@ -21,7 +25,7 @@ A floating Windows browser, reader and offline workspace for short breaks. Move 
 | Comics | Open JPG, PNG and WebP folders or CBZ. Natural sorting, left/right reading direction, single-page and long-strip modes, zoom and pan. |
 | Workspace | Edit documents, calculate in spreadsheets, arrange slide objects and edit multiple code drafts. All four tools work offline with separate drafts. |
 
-Get `cyberloafing-0.1.0-windows-x64-setup.exe` from release assets or a successful Windows workflow artifact. The setup ZIP contains the same executable. Double-click Setup, choose English or Simplified Chinese and a writable installation folder. The app includes its .NET Desktop Runtime. If WebView2 is missing, Setup uses a Microsoft-signed bootstrapper to download it. Open content from Home. The default pointer-leave delay is 100 ms.
+Double-click Setup and choose English or Simplified Chinese and a writable installation folder. The app includes its .NET Desktop Runtime. If WebView2 is missing, Setup uses a Microsoft-signed bootstrapper to download it. Open content from Home. The default pointer-leave delay is 100 ms.
 
 | Default shortcut | Action |
 | --- | --- |
@@ -35,7 +39,7 @@ Choose **Settings → General** for language. **Tray & shortcuts** lets you chec
 
 Exit HoverVideo through its tray before upgrading. Run the new installer to review migration and select an installation path. Websites may require a new sign-in. Use **About → Uninstall app** or Windows Installed apps to open the uninstaller. It keeps data by default and offers separate removal of preferences/progress, drafts/imported copies, and website sessions. Web browsing and manual update checks use the network. There is no built-in telemetry. See the [migration guide](docs/migration.md).
 
-Local verification used Windows 10 22H2 x64. The [Windows report](docs/windows-acceptance.md) and [performance report](docs/performance.md) identify tested DPI, runtime versions, site observations and open coverage. Sites control login, live streams, DRM and permissions. The editors use their own draft formats.
+Local verification used Windows 10 22H2 x64. Sites control login, live streams, DRM and permissions. The editors use their own draft formats. Tested DPI, playback, browser history removal, resource usage and open coverage are recorded in the [Windows report](docs/windows-acceptance.md), [browser and privacy checks](docs/navigation-checks.md) and [performance report](docs/performance.md).
 
 ## Actual product
 
@@ -43,7 +47,7 @@ Local verification used Windows 10 22H2 x64. The [Windows report](docs/windows-a
 
 ![Showing, hiding, editing in a locked workspace and restoring content](docs/demo/interaction.gif)
 
-[Web/video](docs/screenshots/web-video.png) · [Book reader](docs/screenshots/novel.png) · [Comic reader](docs/screenshots/comic.png) · [Document](docs/screenshots/workbench-document.png) · [Sheet](docs/screenshots/workbench-sheet.png) · [Slides](docs/screenshots/workbench-slides.png) · [Code](docs/screenshots/workbench-code.png) · [English settings](docs/screenshots/settings-en.png) · [Tray settings](docs/screenshots/tray-settings.png) · [Setup](docs/screenshots/installer-en.png)
+[Web/video](docs/screenshots/web-video.png) · [Book reader](docs/screenshots/novel.png) · [Comic reader](docs/screenshots/comic.png) · [Document](docs/screenshots/workbench-document.png) · [Sheet](docs/screenshots/workbench-sheet.png) · [Slides](docs/screenshots/workbench-slides.png) · [Code](docs/screenshots/workbench-code.png) · [English settings](docs/screenshots/settings-en.png) · [Tray settings](docs/screenshots/tray-settings.png) · [Native tray menu](docs/screenshots/tray-menu.png) · [Setup](docs/screenshots/installer-en.png) · [Uninstall](docs/screenshots/installer-uninstall-zh.png)
 
 ## Architecture and development
 

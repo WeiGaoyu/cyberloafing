@@ -1,4 +1,5 @@
-// Copyright 2026 Wei Gaoyu. SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 export { EditorState } from '@codemirror/state';
 export { EditorView, lineNumbers, highlightActiveLine, drawSelection, keymap } from '@codemirror/view';
 export {

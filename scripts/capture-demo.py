@@ -1,6 +1,6 @@
-"""Build the interaction GIF from six frames photographed by Desktop.Acceptance."""
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Wei Gaoyu
+# Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
+"""Build the interaction GIF from six frames photographed by Desktop.Acceptance."""
 from pathlib import Path
 import argparse
 from PIL import Image, ImageDraw, ImageFont

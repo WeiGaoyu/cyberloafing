@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Wei Gaoyu
+# Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 function Get-RegisteredUninstaller([string]$Command,[string]$ExpectedMaintenance) {
     # Inno Setup 7 RegisterUninstallInfo appends exactly /LOG when UninstallLogging is enabled.
     # Extract the executable and pass only known switches directly to Start-Process.

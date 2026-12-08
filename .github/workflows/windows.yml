@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 name: Windows build and installer
 on:
   push:
@@ -41,6 +43,13 @@ jobs:
       - name: WebView2 render and media probe
         timeout-minutes: 4
         run: dotnet run --project tests/render-probe/RenderProbe.csproj -c Release -- artifacts/render-probe
+      - name: Check the isolated reader, browser navigation and privacy controls in WebView2
+        timeout-minutes: 6
+        run: |
+          dotnet run --project tests/security/Desktop.Security.csproj -c Release -- --webview
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/navigation/Desktop.Navigation.csproj -c Release
+          exit $LASTEXITCODE
       - name: Exercise production payload with isolated installer identity
         if: ${{ !cancelled() && steps.package.outcome == 'success' }}
         run: ./tests/distribution/installer.ps1 -PublishDirectory artifacts/publish

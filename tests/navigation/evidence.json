@@ -1,0 +1,66 @@
+{
+  "measured": "2026-12-08T08:22:18.0110242+00:00",
+  "platform": "Microsoft Windows 10.0.19045",
+  "runtime": "158.0.4370.61",
+  "dpi": 144,
+  "counts": {
+    "a": 7,
+    "b": 8
+  },
+  "checks": {
+    "preset-list": [
+      "https://www.bilibili.com/",
+      "https://www.douyin.com/",
+      "https://www.youtube.com/"
+    ],
+    "custom-sites": {
+      "added": 2,
+      "selectedDefault": "Local quay A"
+    },
+    "unsubmitted-address": {
+      "pauseMs": 450,
+      "newPageRequests": 0
+    },
+    "submitted-address": "Enter requested B from its loopback HTTP server",
+    "back-forward-reload": "B → A → B; reload received a fresh response body",
+    "two-axis-wheel": {
+      "x": 280,
+      "y": 420
+    },
+    "site-zoom-and-fixed-width": {
+      "zoomA": 125,
+      "zoomB": 100,
+      "logicalWidthA": 1400,
+      "physicalWidthA": 2100,
+      "physicalWidthB": 878
+    },
+    "native-find": {
+      "matchesA": 3,
+      "matchesB": 2,
+      "first": 1,
+      "next": 2,
+      "previous": 1,
+      "noMatches": true,
+      "restoredFocus": true
+    },
+    "chinese-find-and-language-switch": "Chinese query returned one match; localized controls changed with the saved language",
+    "favorite-add-open-remove": "A reopened from B through the favorites list",
+    "closed-chromium-after-explicit-clear": {
+      "rows": 0,
+      "recordingStillEnabled": true
+    },
+    "clear-history": {
+      "chromiumFixtureRowsBefore": 2,
+      "recordedAppWebRecentsBefore": 2,
+      "removedAppWebRecents": true
+    },
+    "history-disabled-after-exit": {
+      "chromiumFixtureRows": 0,
+      "appRecentB": false,
+      "restoredUrl": "A",
+      "viewedLast": "B"
+    },
+    "history-recovery-copies": "Cleared URL and web recents also absent from the recovery snapshots",
+    "restored-settings": "Fresh DataStore loaded both custom sites, default, and site A layout"
+  }
+}

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -159,6 +159,12 @@ internal sealed class DataStore
             catch (Exception e) when (e is JsonException or IOException or InvalidDataException or ArgumentException or UnauthorizedAccessException) { Recovered = true; if (candidate == path) try { File.Copy(path, path + ".corrupt-" + Guid.NewGuid().ToString("N"), false); } catch (IOException) { } catch (UnauthorizedAccessException) { } }
         }
         return fallback;
+    }
+    internal void SaveWithFreshRecoveryCopy(string relative, object value)
+    {
+        // Save rotates the former primary into the fallback. Both generations must be clean.
+        Save(relative, value);
+        Save(relative, value);
     }
     internal void Save(string relative, object value)
     {

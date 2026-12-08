@@ -142,6 +142,9 @@
     "网页内查找",
     "Find on page"
   ],
+  "findPrevious": ["上一个匹配项", "Previous match"],
+  "findNext": ["下一个匹配项", "Next match"],
+  "findNone": ["无匹配", "No matches"],
   "copy": [
     "复制链接",
     "Copy link"

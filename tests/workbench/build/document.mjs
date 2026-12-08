@@ -1,4 +1,5 @@
-// Copyright 2026 Wei Gaoyu. SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 export { Schema } from 'prosemirror-model';
 export { EditorState, TextSelection } from 'prosemirror-state';
 export { EditorView } from 'prosemirror-view';

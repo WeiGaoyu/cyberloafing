@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 | Copyright 2026 Wei Gaoyu
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 // Keep only failed storage retries; disposed editor views must not be revisited.
 export class PendingSaves {
   #retry = new Map();

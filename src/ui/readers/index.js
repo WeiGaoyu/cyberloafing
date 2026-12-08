@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 import {openBook} from './book.js';
 import {openComic,imagePath,droppedFiles} from './images.js';
 import {decodeTxt} from './text.js';

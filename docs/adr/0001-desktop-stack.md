@@ -7,3 +7,14 @@
 本地面板的虚拟 HTTPS 根目录只映射随包静态资源。外网页面在独立 WebView2 和 UDF 内运行，宿主仅接受固定的 media-ready 消息。受控的本地键值存储按设置和草稿分目录，外部内容、图书和工作台权限各异。小说使用无同源特权的 iframe。实体尺寸以每显示器 DPI 处理，布局采用 CSS 像素，网页缩放独立持久化。
 
 .NET 10 的 LTS 周期与 Windows 版本的系统服务周期分开。[.NET 生命周期](https://dotnet.microsoft.com/en-us/platform/support/policy/dotnet-core) · [微软 WPF airspace 说明](https://learn.microsoft.com/en-us/microsoft-edge/webview2/platforms/wpf) · [WebView2 安全指南](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/security) · [组合控件限制](https://github.com/MicrosoftEdge/WebView2Feedback/blob/main/specs/WPF_WebView2CompositionControl.md)
+
+## Windows 兼容口径
+
+| 系统 | 本项目证据与厂商服务范围 |
+| --- | --- |
+| Windows 10 22H2 x64，build 19045 | 本机真实窗口、导入编辑、安装生命周期和截图的环境。Home/Pro 的常规服务于 2025-10-14 结束。微软的 .NET 10 支持矩阵没有列出普通 22H2 桌面版。WebView2 对 22H2 的更新期限至少到 2028 年 10 月。 |
+| Windows Server 2025 x64 | 使用 GitHub 托管 runner 从干净检出构建与运行安装测试，结果按具体 Actions run 记录。 |
+| Windows 11 x64 | .NET 10 对指定在服 Windows 11 版本有厂商支持。本版尚无 Windows 11 实体桌面实测记录。 |
+| x86 / 原生 ARM64 | 本次发行资产仅提供 win-x64。 |
+
+资料核查于 2026-12-08。[微软 Windows 10 生命周期](https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro) · [.NET 10 受支持系统表](https://github.com/dotnet/core/blob/main/release-notes/10.0/supported-os.md) · [Edge 与 WebView2 支持系统](https://learn.microsoft.com/en-us/deployedge/microsoft-edge-supported-operating-systems)

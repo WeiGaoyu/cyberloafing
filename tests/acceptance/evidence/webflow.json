@@ -1,0 +1,67 @@
+{
+  "metadata": {
+    "startupMs": 1067,
+    "runtime": "158.0.4370.61",
+    "system": "Microsoft Windows NT 10.0.19045.0",
+    "dotnet": "10.0.15",
+    "logicalProcessors": 12,
+    "deviceDpi": 120,
+    "screenCount": 2,
+    "screenPx": "{Width=1920, Height=1080}",
+    "utc": "2026-12-08T08:20:57.1316472Z",
+    "download": {
+      "bytes": 53,
+      "sha256": "e28f3930b92ed8e221d95deb3264bb41903e12dc9310cf3086007b8b22a3caee"
+    },
+    "browserReceipt": {
+      "deniedDestinationRequests": 0,
+      "allowedDestinationRequests": 1,
+      "externalPageReceipts": 1,
+      "toolbarReceipts": 1,
+      "userInitiated": [
+        true,
+        true
+      ],
+      "originalWebViewRetained": true
+    },
+    "downloadStates": [
+      {
+        "state": "Interrupted",
+        "reason": "UserCanceled"
+      },
+      {
+        "state": "Completed",
+        "reason": "None"
+      }
+    ]
+  },
+  "checks": [
+    {
+      "name": "user popup declined in the native prompt, external destination never requested",
+      "status": "pass",
+      "ms": 1414
+    },
+    {
+      "name": "user popup approved, registered system browser renders a one-time loopback page",
+      "status": "pass",
+      "ms": 590
+    },
+    {
+      "name": "native Save As cancellation stops the download without a saved file",
+      "status": "pass",
+      "ms": 641
+    },
+    {
+      "name": "native Save As writes only the selected text file with its original bytes",
+      "status": "pass",
+      "ms": 724
+    },
+    {
+      "name": "web tools open-current-page button hands the active URL to the registered system browser",
+      "status": "pass",
+      "ms": 295
+    }
+  ],
+  "performance": [],
+  "websites": []
+}

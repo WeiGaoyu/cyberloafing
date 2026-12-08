@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 const words={
   novel:['小说书架','Bookshelf'],comic:['漫画书架','Comics shelf'],library:['书架','Library'],read:['开始阅读','Read'],resume:['继续阅读','Continue'],
   novelDrop:['拖入 TXT 或 EPUB','Drop a TXT or EPUB here'],comicDrop:['拖入 CBZ、图片或图片文件夹','Drop a CBZ, images or an image folder here'],

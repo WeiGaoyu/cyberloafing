@@ -1,4 +1,5 @@
-// Copyright 2026 Wei Gaoyu. SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 import { build } from 'esbuild';
 import { readFile, readdir, writeFile, mkdir } from 'node:fs/promises';
 import { dirname, resolve, join } from 'node:path';

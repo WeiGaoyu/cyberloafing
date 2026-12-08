@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 // Dev-only acceptance driver. Requires Node and Playwright with a Chromium browser.
 const {chromium}=require('playwright');
 const {createServer}=require('node:http');

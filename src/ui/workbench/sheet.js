@@ -1,4 +1,5 @@
-// Copyright 2026 Wei Gaoyu. SPDX-License-Identifier: Apache-2.0
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 import { el, button, select, input, separator, History, hotkey, clamp, setPressed } from './shared.js';
 import {
   MAX_ROWS,

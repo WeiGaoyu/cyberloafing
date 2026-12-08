@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 using System.Text.Json;
 using System.Runtime.CompilerServices;
 [assembly: InternalsVisibleTo("Desktop.Acceptance")]

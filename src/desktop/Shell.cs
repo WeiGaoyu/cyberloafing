@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using Microsoft.Win32;
@@ -52,6 +52,17 @@ internal sealed partial class Shell : Form
         Controls.Add(loading);
         loading.BringToFront();
         remote = new RemoteSession(site, data, OnUrl, Notify, Confirm, Interacting);
+        remote.FindChanged += (term, current, total) =>
+        {
+            if (page == "web")
+                Post(new
+                {
+                    type = "webFind",
+                    term,
+                    current,
+                    total
+                });
+        };
         tray.Icon = new Icon(Path.Combine(AppContext.BaseDirectory, "tray.ico"));
         tray.Text = Text;
         tray.ContextMenuStrip = menu;
@@ -149,7 +160,7 @@ internal sealed partial class Shell : Form
         }
         catch (Exception e) { loading.Text = T("panelError") + "\n" + e.GetType().Name; loading.BringToFront(); tray.Visible = true; }
     }
-    internal static bool Trusted(string uri) => Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && parsed.GetLeftPart(UriPartial.Path) == Origin + "/index.html" && parsed.UserInfo.Length == 0 && parsed.Query.Length == 0;
+    internal static bool Trusted(string? uri) => Uri.TryCreate(uri, UriKind.Absolute, out var parsed) && parsed.GetLeftPart(UriPartial.Path) == Origin + "/index.html" && parsed.UserInfo.Length == 0 && parsed.Query.Length == 0;
     void Post(object message)
     {
         if (initialized && !ui.IsDisposed)

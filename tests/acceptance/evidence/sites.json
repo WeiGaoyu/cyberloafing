@@ -1,0 +1,89 @@
+{
+  "metadata": {
+    "startupMs": 866,
+    "runtime": "158.0.4370.61",
+    "system": "Microsoft Windows NT 10.0.19045.0",
+    "dotnet": "10.0.15",
+    "logicalProcessors": 12,
+    "deviceDpi": 120,
+    "screenCount": 2,
+    "screenPx": "{Width=1920, Height=1080}",
+    "utc": "2026-12-08T08:13:06.1892084Z"
+  },
+  "checks": [],
+  "performance": [],
+  "websites": [
+    {
+      "platform": "Bilibili",
+      "mode": "VOD",
+      "destination": "www.bilibili.com",
+      "http": 200,
+      "navigation": "Unknown",
+      "result": "play, hide and resume observed",
+      "playing": true,
+      "liveIndicator": false,
+      "timeDeltaSeconds": 4.41,
+      "elapsedSeconds": 10.8
+    },
+    {
+      "platform": "Bilibili",
+      "mode": "live",
+      "destination": "live.bilibili.com",
+      "http": 200,
+      "navigation": "Unknown",
+      "result": "play, hide and resume observed",
+      "playing": true,
+      "liveIndicator": true,
+      "timeDeltaSeconds": 4.409,
+      "elapsedSeconds": 13.2
+    },
+    {
+      "platform": "Douyin",
+      "mode": "VOD",
+      "destination": "www.douyin.com",
+      "http": 200,
+      "navigation": "Unknown",
+      "result": "play, hide and resume observed",
+      "playing": true,
+      "liveIndicator": false,
+      "timeDeltaSeconds": 5.264,
+      "elapsedSeconds": 15.2
+    },
+    {
+      "platform": "Douyin",
+      "mode": "live",
+      "destination": "live.douyin.com",
+      "http": 200,
+      "navigation": "Unknown",
+      "result": "play, hide and resume observed",
+      "playing": true,
+      "liveIndicator": true,
+      "timeDeltaSeconds": 4.414,
+      "elapsedSeconds": 29.2
+    },
+    {
+      "platform": "YouTube",
+      "mode": "VOD",
+      "destination": "www.youtube.com",
+      "http": 200,
+      "navigation": "Unknown",
+      "result": "play, hide and resume observed",
+      "playing": true,
+      "liveIndicator": false,
+      "timeDeltaSeconds": 4.404,
+      "elapsedSeconds": 15.3
+    },
+    {
+      "platform": "YouTube",
+      "mode": "live",
+      "destination": "www.youtube.com",
+      "http": 200,
+      "navigation": "Unknown",
+      "result": "play, hide and resume observed",
+      "playing": true,
+      "liveIndicator": true,
+      "timeDeltaSeconds": 4.45,
+      "elapsedSeconds": 10.8
+    }
+  ]
+}

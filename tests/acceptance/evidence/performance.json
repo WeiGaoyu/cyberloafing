@@ -1,0 +1,139 @@
+{
+  "metadata": {
+    "startupMs": 808,
+    "runtime": "158.0.4370.61",
+    "system": "Microsoft Windows NT 10.0.19045.0",
+    "dotnet": "10.0.15",
+    "logicalProcessors": 12,
+    "deviceDpi": 120,
+    "screenCount": 2,
+    "screenPx": "{Width=1920, Height=1080}",
+    "utc": "2026-12-08T08:06:24.7154194Z",
+    "hiddenWaitSeconds": 300.0421706,
+    "remoteSuspended": true,
+    "localSuspended": true,
+    "resumeVerified": true
+  },
+  "checks": [
+    {
+      "name": "home idle",
+      "status": "pass",
+      "ms": 5987
+    },
+    {
+      "name": "local 720\u00D7264 VP8 playback",
+      "status": "pass",
+      "ms": 10830
+    },
+    {
+      "name": "EPUB reading",
+      "status": "pass",
+      "ms": 6999
+    },
+    {
+      "name": "CBZ reading",
+      "status": "pass",
+      "ms": 6953
+    },
+    {
+      "name": "document",
+      "status": "pass",
+      "ms": 6236
+    },
+    {
+      "name": "sheet",
+      "status": "pass",
+      "ms": 6229
+    },
+    {
+      "name": "slides",
+      "status": "pass",
+      "ms": 6262
+    },
+    {
+      "name": "code",
+      "status": "pass",
+      "ms": 6245
+    },
+    {
+      "name": "hidden for five minutes",
+      "status": "pass",
+      "ms": 310675
+    }
+  ],
+  "performance": [
+    {
+      "mode": "home idle",
+      "seconds": 5.3,
+      "processCount": 7,
+      "meanWorkingSetMiB": 352,
+      "peakWorkingSetMiB": 353.6,
+      "cpuPercentMachine": 0.639
+    },
+    {
+      "mode": "local 720\u00D7264 VP8 playback",
+      "seconds": 5.52,
+      "processCount": 13,
+      "meanWorkingSetMiB": 706.1,
+      "peakWorkingSetMiB": 708.7,
+      "cpuPercentMachine": 1.391
+    },
+    {
+      "mode": "EPUB reading",
+      "seconds": 5.5,
+      "processCount": 14,
+      "meanWorkingSetMiB": 779.7,
+      "peakWorkingSetMiB": 783.6,
+      "cpuPercentMachine": 0.687
+    },
+    {
+      "mode": "CBZ reading",
+      "seconds": 5.5,
+      "processCount": 14,
+      "meanWorkingSetMiB": 798.9,
+      "peakWorkingSetMiB": 801,
+      "cpuPercentMachine": 0.639
+    },
+    {
+      "mode": "document",
+      "seconds": 5.45,
+      "processCount": 14,
+      "meanWorkingSetMiB": 766.6,
+      "peakWorkingSetMiB": 798.5,
+      "cpuPercentMachine": 0.55
+    },
+    {
+      "mode": "sheet",
+      "seconds": 5.44,
+      "processCount": 13,
+      "meanWorkingSetMiB": 758.8,
+      "peakWorkingSetMiB": 761.8,
+      "cpuPercentMachine": 0.55
+    },
+    {
+      "mode": "slides",
+      "seconds": 5.48,
+      "processCount": 13,
+      "meanWorkingSetMiB": 762.5,
+      "peakWorkingSetMiB": 765.5,
+      "cpuPercentMachine": 0.665
+    },
+    {
+      "mode": "code",
+      "seconds": 5.46,
+      "processCount": 13,
+      "meanWorkingSetMiB": 775.4,
+      "peakWorkingSetMiB": 778.8,
+      "cpuPercentMachine": 0.548
+    },
+    {
+      "mode": "hidden after five minutes",
+      "seconds": 5.5,
+      "processCount": 13,
+      "meanWorkingSetMiB": 137.5,
+      "peakWorkingSetMiB": 137.7,
+      "cpuPercentMachine": 0.616
+    }
+  ],
+  "websites": []
+}

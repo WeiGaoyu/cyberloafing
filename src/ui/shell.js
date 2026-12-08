@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 | Copyright 2026 Wei Gaoyu
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 import {
   el,
   icon,
@@ -31,6 +32,11 @@ let prefs,
   tab = "general",
   activeUrl = "",
   menuFocus = false;
+let findOpen = false,
+  findTerm = "",
+  findSent = "",
+  findResult = null,
+  findTimer;
 const t = (key) => labels[key]?.[prefs?.language === "zh-CN" ? 0 : 1] ?? key;
 const go = (page, recent) => send("go", { page, recent });
 const notify = (message) => {
@@ -188,8 +194,112 @@ function siteValue(url) {
     return "";
   }
 }
+function reportWebHeader() {
+  const nav = document.querySelector("#webnav");
+  if (nav) send("header", Math.ceil(nav.getBoundingClientRect().bottom));
+}
+function findToolbar() {
+  const input = el("input", {
+    id: "findTerm",
+    type: "text",
+    maxlength: 256,
+    value: findTerm,
+    placeholder: t("find"),
+    "aria-label": t("find"),
+    autocomplete: "off",
+  });
+  const result = el(
+    "output",
+    { id: "findCount", role: "status", "aria-live": "polite" },
+    findResultText(),
+  );
+  const form = el("form", {
+    class: "toolbar findToolbar",
+    role: "search",
+    "aria-label": t("find"),
+  });
+  const submit = () => {
+    clearTimeout(findTimer);
+    if (page !== "web" || findSent === findTerm) return false;
+    findSent = findTerm;
+    send("webFind", findTerm);
+    return true;
+  };
+  const step = (previous) => {
+    if (!submit() && findTerm)
+      send("webAction", previous ? "findPrevious" : "findNext");
+  };
+  const close = () => {
+    clearTimeout(findTimer);
+    findOpen = false;
+    findResult = null;
+    findTerm = findSent = "";
+    send("webFind", "");
+    form.remove();
+    reportWebHeader();
+    document.querySelector("#address")?.focus();
+  };
+  input.oninput = () => {
+    findTerm = input.value;
+    findResult = null;
+    result.textContent = "";
+    clearTimeout(findTimer);
+    findTimer = setTimeout(submit, 150);
+  };
+  input.onkeydown = (event) => {
+    if (event.isComposing) return;
+    if (event.key === "Escape") {
+      event.preventDefault();
+      close();
+    }
+    if (event.key === "Enter") {
+      event.preventDefault();
+      step(event.shiftKey);
+    }
+  };
+  form.onsubmit = (event) => {
+    event.preventDefault();
+    step(false);
+  };
+  form.append(
+    input,
+    result,
+    ...[
+      ["findPrevious", "↑", () => step(true)],
+      ["findNext", "↓", () => step(false)],
+      ["close", "×", close],
+    ].map(([key, glyph, action]) =>
+      button(glyph, action, {
+        class: "iconbtn",
+        attrs: { "aria-label": t(key), title: t(key) },
+      }),
+    ),
+  );
+  if (findSent !== findTerm) findTimer = setTimeout(submit, 150);
+  return form;
+}
+function findResultText() {
+  if (!findResult || findResult.term !== findTerm || !findTerm) return "";
+  return findResult.total
+    ? findResult.current + " / " + findResult.total
+    : t("findNone");
+}
+function openFind() {
+  findOpen = true;
+  if (page !== "web") {
+    go("web");
+    return;
+  }
+  const nav = document.querySelector("#webnav");
+  if (!nav) return;
+  if (!nav.querySelector(".findToolbar")) nav.append(findToolbar());
+  reportWebHeader();
+  const input = nav.querySelector("#findTerm");
+  input.focus();
+  input.select();
+}
 function web() {
-  const form = el("form", { class: "toolbar", id: "webnav" }),
+  const form = el("form", { class: "toolbar" }),
     url = activeUrl || prefs.url;
   const sites = select(
     [["", t("custom")], ...prefs.sites.map((s) => [s.url, s.name])],
@@ -211,14 +321,21 @@ function web() {
     spellcheck: "false",
   });
   let editing = false;
-  address.addEventListener("input", () => { editing = true; });
-  address.addEventListener("blur", () => { if (!editing && activeUrl) address.value = activeUrl; });
+  address.addEventListener("input", () => {
+    editing = true;
+  });
+  address.addEventListener("blur", () => {
+    if (!editing && activeUrl) address.value = activeUrl;
+  });
   function navigate() {
     let v = address.value.trim();
     if (!/^[a-z][\w+.-]*:/i.test(v)) v = "https://" + v;
     const u = validUrl(v);
-    if (u) { editing = false; address.value = u; send("navigate", u); }
-    else notify(t("invalidUrl"));
+    if (u) {
+      editing = false;
+      address.value = u;
+      send("navigate", u);
+    } else notify(t("invalidUrl"));
   }
   form.onsubmit = (e) => {
     e.preventDefault();
@@ -241,7 +358,12 @@ function web() {
       only: true,
     }),
   );
-  return [form, el("div", { class: "pad muted" }, t("emptyPage"))];
+  const nav = el("section", { id: "webnav" }, form);
+  if (findOpen) {
+    nav.append(findToolbar());
+    queueMicrotask(() => nav.querySelector("#findTerm")?.focus());
+  }
+  return [nav, el("div", { class: "pad muted" }, t("emptyPage"))];
 }
 function webTools() {
   const url = activeUrl || prefs.url;
@@ -279,7 +401,7 @@ function webTools() {
       { class: "actions" },
       button(t("restore"), () => go("web"), { class: "primary" }),
       ...["back", "forward", "reload", "find", "copy", "external"].map((k) =>
-        button(t(k), () => send("webAction", k)),
+        button(t(k), k === "find" ? openFind : () => send("webAction", k)),
       ),
     ),
     el("label", { class: "field" }, t("zoom"), zoom),
@@ -428,6 +550,7 @@ function redrawSettings() {
 }
 async function render(msg) {
   const turn = ++at;
+  if (page === "web") clearTimeout(findTimer);
   const old = moduleInstance;
   moduleInstance = null;
   pendingSaves.flushActive(page, old);
@@ -506,9 +629,17 @@ window.cyberFlush = (ack = false) => {
   if (ack) send("flushed", ok);
 };
 window.addEventListener("pagehide", () => window.cyberFlush());
-window.addEventListener("resize", () => {
-  const nav = document.querySelector("#webnav");
-  if (nav) send("header", Math.ceil(nav.getBoundingClientRect().bottom));
+window.addEventListener("resize", reportWebHeader);
+document.addEventListener("keydown", (event) => {
+  if (
+    page === "web" &&
+    event.ctrlKey &&
+    !event.altKey &&
+    event.key.toLowerCase() === "f"
+  ) {
+    event.preventDefault();
+    openFind();
+  }
 });
 document.addEventListener(
   "pointerdown",
@@ -579,6 +710,12 @@ window.chrome.webview.addEventListener("message", async ({ data: m }) => {
         id: m.url,
         title: new URL(m.url).hostname + new URL(m.url).pathname,
       });
+  } else if (m.type === "webFind") {
+    const count = document.querySelector("#findCount");
+    if (m.term === findTerm) {
+      findResult = m;
+      if (count) count.textContent = findResultText();
+    }
   } else if (m.type === "notice") notify(t(m.key));
   else if (m.type === "legal") popup(m.title, m.content);
   else if (m.type === "importHint") notify(t("readingImportHint"));

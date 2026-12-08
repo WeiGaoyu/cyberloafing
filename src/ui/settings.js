@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 | Copyright 2026 Wei Gaoyu
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 import { el, button, select, send, validUrl } from "./components.js";
 export function preferencesPanel({
   prefs: p,
@@ -111,7 +112,11 @@ export function preferencesPanel({
         "workbench",
         ["document", "sheet", "slides", "code"].map((k) => [k, t(k)]),
       ),
-      el("p", { class: "hint" }, t("lockHelp").replace("{shortcut}", p.editorHotkey)),
+      el(
+        "p",
+        { class: "hint" },
+        t("lockHelp").replace("{shortcut}", p.editorHotkey),
+      ),
     );
     if (p.region)
       f.append(

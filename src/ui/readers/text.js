@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 import {fail,limits} from './archive.js';
 
 const heading = /^(?:第[零〇一二三四五六七八九十百千万两\d]{1,12}[章节巻卷回篇部集]|[卷篇][零〇一二三四五六七八九十百千万\d]{1,10}|chapter\s+(?:\d+|[ivxlcdm]+)\b|(?:前言|序章|楔子|后记|尾声|prologue|epilogue)(?:\s|$))/iu;

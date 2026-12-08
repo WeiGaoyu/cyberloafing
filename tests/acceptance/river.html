@@ -1,6 +1,20 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>河岸观察 · Riverside field journal</title><style>
+<!doctype html>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<!-- Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing -->
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>河岸观察 · Riverside field journal</title><style>
 *{box-sizing:border-box}body{margin:0;background:#faf9f3;color:#1c4242;font:16px/1.45 "Segoe UI","Microsoft YaHei UI",sans-serif}main{width:min(870px,100%);margin:auto;padding:16px 24px}header{display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #bdcdc2;margin-bottom:10px;padding-bottom:8px}header strong{letter-spacing:.06em}header span{color:#466859;font-size:12px}h1{font:600 27px/1.2 Georgia,"Microsoft YaHei UI",serif;margin:12px 0 7px}.film{position:relative;aspect-ratio: 12/4.4;background:#b6d9d1;overflow:hidden}video,canvas{display:block;width:100%;height:100%;object-fit:cover}canvas{position:absolute;inset:0;pointer-events:none}.info{display:flex;justify-content:space-between;gap:12px;align-items:baseline}p{font-size:14px;max-width:65ch}.stamp{font:12px Consolas,monospace;color:#547065}</style></head><body><main><header><strong>RIVERSIDE FIELD JOURNAL</strong><span>河岸手记</span></header><div class="film"><video id="film" playsinline muted controls loop></video><canvas id="art" width="720" height="264"></canvas></div><div class="info"><h1>清晨，渡口以东</h1><span class="stamp">FIELD FILM 01</span></div><p>The tide turns slowly beneath the low bridge. A paper boat drifts past the reeds and into the blue reach of the river.</p></main><script>
 const canvas=document.querySelector('#art'),c=canvas.getContext('2d'),v=document.querySelector('video');
+// A valid, silent PCM track exercises the real audio pipeline without emitting a test tone.
+window.makeSilentTracks=()=>{
+ const rate=8000,bytes=rate*2*10,b=new ArrayBuffer(44+bytes),d=new DataView(b);
+ function tag(n,s){for(let i=0;i<s.length;i++)d.setUint8(n+i,s.charCodeAt(i));}
+ tag(0,'RIFF');d.setUint32(4,36+bytes,true);tag(8,'WAVE');tag(12,'fmt ');d.setUint32(16,16,true);
+ d.setUint16(20,1,true);d.setUint16(22,1,true);d.setUint32(24,rate,true);d.setUint32(28,rate*2,true);
+ d.setUint16(32,2,true);d.setUint16(34,16,true);tag(36,'data');d.setUint32(40,bytes,true);
+ const url=URL.createObjectURL(new Blob([b],{type:'audio/wav'}));
+ for(const id of ['playingTrack','pausedTrack']){const sound=new Audio(url);sound.id=id;sound.loop=true;document.body.append(sound);}
+ return document.querySelector('#playingTrack').play();
+};
 function draw(t){
  const w=720,h=264;c.fillStyle='#c9dfd5';c.fillRect(0,0,w,h);
  c.fillStyle='#fcdda7';c.beginPath();c.arc(544,72,37,0,Math.PI*2);c.fill();

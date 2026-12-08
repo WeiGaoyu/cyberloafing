@@ -1,4 +1,5 @@
-// SPDX-License-Identifier: Apache-2.0 | Copyright 2026 Wei Gaoyu
+// SPDX-License-Identifier: Apache-2.0
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 const test = require("node:test"),
   assert = require("node:assert/strict"),
   vm = require("node:vm"),

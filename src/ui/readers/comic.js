@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 import {el,button,select,field,modal} from './controls.js';
 import {clipInt} from './text.js';
 import {bitmapFor} from './images.js';

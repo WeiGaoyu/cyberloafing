@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
 using System.Text.Json;
@@ -21,6 +21,10 @@ internal sealed class RemoteSession : IDisposable
     long inactiveAt = Environment.TickCount64;
     bool suspensionAttempted;
     string pending;
+    string findTerm = "";
+    long findVersion;
+    bool findReady, findEventsAttached;
+    internal event Action<string, int, int>? FindChanged;
     CoreWebView2? Core => view.CoreWebView2;
     public RemoteSession(WebView2 view, DataStore data, Action<string> changed, Action<string> notice, Func<string, string, bool> confirm, Action<bool> interact)
     {
@@ -62,7 +66,16 @@ internal sealed class RemoteSession : IDisposable
         c.Settings.IsPasswordAutosaveEnabled = false;
         c.NavigationStarting += (_, e) => { if (!Preferences.WebUrl(e.Uri)) e.Cancel = true; if (blocked) c.IsMuted = true; };
         c.SourceChanged += (_, _) => { if (Preferences.WebUrl(c.Source)) { pending = c.Source; changed(pending); } };
-        c.NavigationCompleted += (_, e) => { PostState(); if (!data.P.History) ForgetHistory(); if (!e.IsSuccess && e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled) notice("webError"); };
+        c.NavigationCompleted += async (_, e) =>
+        {
+            PostState();
+            if (!data.P.History)
+                ForgetHistory();
+            if (e.IsSuccess && findTerm.Length > 0)
+                await Find(findTerm);
+            if (!e.IsSuccess && e.WebErrorStatus != CoreWebView2WebErrorStatus.OperationCanceled)
+                notice("webError");
+        };
         c.WebMessageReceived += (_, e) => { if (IsReady(e)) PostState(); };
         void AttachFrame(CoreWebView2Frame frame)
         {
@@ -111,7 +124,8 @@ internal sealed class RemoteSession : IDisposable
         c.ContainsFullScreenElementChanged += (_, _) => view.BeginInvoke(() =>
         {
             var form = view.FindForm();
-            if (form == null || disposed) return;
+            if (form == null || disposed)
+                return;
             if (c.ContainsFullScreenElement && !blocked && beforeFullScreen == null && confirm("fullscreen", ""))
             {
                 beforeFullScreen = form.WindowState;
@@ -268,20 +282,59 @@ internal sealed class RemoteSession : IDisposable
                 if (Preferences.WebUrl(pending))
                     OpenExternal(pending);
                 break;
-            case "find":
-                Find(c);
+            case "findNext":
+                if (findReady)
+                    c.Find.FindNext();
+                break;
+            case "findPrevious":
+                if (findReady)
+                    c.Find.FindPrevious();
                 break;
         }
     }
-    async void Find(CoreWebView2 core)
+
+    void ReportFind(CoreWebView2 core)
     {
+        if (findReady && !disposed)
+            FindChanged?.Invoke(findTerm, Math.Max(0, core.Find.ActiveMatchIndex), core.Find.MatchCount);
+    }
+
+    internal async Task Find(string term)
+    {
+        var version = ++findVersion;
+        findTerm = term;
+        findReady = false;
+        if (disposed || Core is not { } core)
+            return;
         try
         {
+            if (!findEventsAttached)
+            {
+                core.Find.MatchCountChanged += (_, _) => ReportFind(core);
+                core.Find.ActiveMatchIndexChanged += (_, _) => ReportFind(core);
+                findEventsAttached = true;
+            }
+            if (term.Length == 0)
+            {
+                core.Find.Stop();
+                FindChanged?.Invoke("", 0, 0);
+                return;
+            }
             var options = core.Environment.CreateFindOptions();
-            options.FindTerm = "";
+            options.FindTerm = term;
+            options.ShouldHighlightAllMatches = true;
+            options.SuppressDefaultFindDialog = true;
             await core.Find.StartAsync(options);
+            if (version != findVersion || disposed)
+                return;
+            findReady = true;
+            ReportFind(core);
         }
-        catch { notice("actionError"); }
+        catch (Exception error) when (error is InvalidOperationException or System.Runtime.InteropServices.COMException or NotImplementedException)
+        {
+            if (!disposed && version == findVersion)
+                notice("actionError");
+        }
     }
     internal static void OpenExternal(string uri) => System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(uri) { UseShellExecute = true });
     public void Dispose()

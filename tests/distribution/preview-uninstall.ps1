@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: Apache-2.0
-# Copyright 2026 Wei Gaoyu
+# Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 [CmdletBinding()]
 param([Parameter(Mandatory)][guid]$QaSession,[Parameter(Mandatory)][string]$OutputPath,[ValidateSet('zh','en')][string]$Language='zh')
 $ErrorActionPreference='Stop'

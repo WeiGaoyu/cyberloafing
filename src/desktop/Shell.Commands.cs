@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-// Copyright 2026 Wei Gaoyu
+// Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 using Microsoft.Win32;
 using Microsoft.Web.WebView2.Core;
 using System.Diagnostics;
@@ -223,13 +223,19 @@ internal sealed partial class Shell
                         P.Url = P.DefaultSite;
                         Mark("prefs");
                         await remote.ClearHistory();
+                        data.SaveWithFreshRecoveryCopy("settings/settings.json", P);
+                        data.SaveWithFreshRecoveryCopy("settings/ui.json", data.Ui);
                         Notify("saved");
                     }
+                    break;
+                case "webFind":
+                    if (page == "web" && value is { Length: <= 256 })
+                        await remote.Find(value);
                     break;
                 case "webAction":
                     if (page == "web" || page == "webtools")
                     {
-                        if (value is "back" or "forward" or "reload" or "copy" or "external" or "find")
+                        if (value is "back" or "forward" or "reload" or "copy" or "external" or "findNext" or "findPrevious")
                         {
                             if (page == "webtools")
                                 OpenPage("web");
@@ -484,7 +490,8 @@ internal sealed partial class Shell
     // Only the verified executable is launched; arguments are never forwarded.
     internal static string? UninstallExecutable(string? command)
     {
-        if (string.IsNullOrWhiteSpace(command) || command.Length > 4096) return null;
+        if (string.IsNullOrWhiteSpace(command) || command.Length > 4096)
+            return null;
         var match = System.Text.RegularExpressions.Regex.Match(command,
             "\\A\"(?<file>[^\"\\r\\n]+)\"(?: /LOG)?\\z", System.Text.RegularExpressions.RegexOptions.IgnoreCase);
         return match.Success ? match.Groups["file"].Value : null;
