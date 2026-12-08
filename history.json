@@ -4,23 +4,35 @@
   "samples": [
     {
       "date": "2026-12-08",
-      "at": "2026-12-08T08:34:03.483Z",
+      "at": "2026-12-08T10:49:03.706Z",
       "repository": "WeiGaoyu/cyberloafing",
       "success": true,
       "stars": 0,
       "forks": 0,
-      "downloads": 0,
+      "downloads": 8,
       "assets": [
         {
           "id": 849515007,
           "releaseId": 473430183,
           "name": "cyberloafing-0.1.0-windows-x64-setup.exe",
-          "count": 0
+          "count": 5
         },
         {
           "id": 849515009,
           "releaseId": 473430183,
           "name": "cyberloafing-0.1.0-windows-x64-setup.zip",
+          "count": 3
+        },
+        {
+          "id": 849990928,
+          "releaseId": 473583844,
+          "name": "cyberloafing-0.2.0-windows-x64-setup.zip",
+          "count": 0
+        },
+        {
+          "id": 849990951,
+          "releaseId": 473583844,
+          "name": "cyberloafing-0.2.0-windows-x64-setup.exe",
           "count": 0
         }
       ]
@@ -28,7 +40,7 @@
   ],
   "status": {
     "success": true,
-    "attemptedAt": "2026-12-08T08:34:03.483Z",
-    "lastSuccess": "2026-12-08T08:34:03.483Z"
+    "attemptedAt": "2026-12-08T10:49:03.706Z",
+    "lastSuccess": "2026-12-08T10:49:03.706Z"
   }
 }
