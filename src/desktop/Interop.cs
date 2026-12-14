@@ -1,8 +1,62 @@
 // SPDX-License-Identifier: Apache-2.0
 // Copyright 2026 Wei Gaoyu. Source: https://github.com/WeiGaoyu/cyberloafing
 using System.Runtime.InteropServices;
+using Microsoft.Win32.SafeHandles;
 
 namespace Cyberloafing;
+
+internal static class WindowOrder
+{
+    const int ExStyle = -20, Topmost = 0x8;
+    const uint NoMove = 0x2, NoSize = 0x1, NoActivate = 0x10;
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongW")]
+    static extern int GetWindowLong(IntPtr window, int index);
+    [DllImport("user32.dll")]
+    static extern bool SetWindowPos(IntPtr window, IntPtr after, int x, int y, int width, int height, uint flags);
+
+    internal static void KeepPinned(Form form, bool raise)
+    {
+        if (!form.Visible || form.WindowState == FormWindowState.Minimized || !form.IsHandleCreated)
+            return;
+        if (raise || (GetWindowLong(form.Handle, ExStyle) & Topmost) == 0)
+            SetWindowPos(form.Handle, new IntPtr(-1), 0, 0, 0, 0, NoMove | NoSize | NoActivate);
+    }
+}
+
+// One outstanding wake-up at a time. No process-wide timer resolution change,
+// global mouse hook, or queued ticks while the UI thread is occupied.
+internal sealed class PointerWakeup : WaitHandle
+{
+    const uint HighResolution = 2, ModifyAndSynchronize = 0x100002;
+    [DllImport("kernel32.dll", EntryPoint = "CreateWaitableTimerExW")]
+    static extern SafeWaitHandle CreateTimer(IntPtr attributes, IntPtr name, uint flags, uint access);
+    [DllImport("kernel32.dll")]
+    static extern bool SetWaitableTimer(SafeWaitHandle timer, ref long due, int period, IntPtr callback, IntPtr arg, bool resume);
+    readonly RegisteredWaitHandle? registration;
+
+    internal PointerWakeup(Control owner, Action callback)
+    {
+        SafeWaitHandle = CreateTimer(IntPtr.Zero, IntPtr.Zero, HighResolution, ModifyAndSynchronize);
+        if (SafeWaitHandle.IsInvalid) return; // The regular forms timer remains available.
+        registration = ThreadPool.RegisterWaitForSingleObject(this, (_, _) =>
+        {
+            try { owner.BeginInvoke(callback); }
+            catch (InvalidOperationException) { /* Closing the form destroys its handle. */ }
+        }, null, Timeout.Infinite, false);
+    }
+
+    internal bool Schedule(int milliseconds)
+    {
+        long due = -milliseconds * TimeSpan.TicksPerMillisecond;
+        return registration != null && SetWaitableTimer(SafeWaitHandle, ref due, 0, IntPtr.Zero, IntPtr.Zero, false);
+    }
+
+    protected override void Dispose(bool explicitDisposing)
+    {
+        if (explicitDisposing) registration?.Unregister(null);
+        base.Dispose(explicitDisposing);
+    }
+}
 
 internal static class HotKeys
 {

@@ -5,6 +5,13 @@ import {
   button,
   select,
   ribbonGroup,
+  stack,
+  row,
+  tool,
+  fontPicker,
+  fontStyle,
+  alignTools,
+  setPressed,
   History,
   clamp,
   hotkey,
@@ -13,7 +20,7 @@ import { example } from "./examples.js";
 const W = 960,
   H = 540;
 const colors = {
-  cream: "#fffdf7",
+  cream: "#ffffff",
   ink: "#183b53",
   blue: "#326aa8",
   mint: "#a4dcc6",
@@ -32,10 +39,8 @@ function seed(lang) {
     id: id(),
     bg: "cream",
     objects: [
-      shape(636, 0, 324, 540, "mint"),
-      shape(692, 76, 150, 150, "blue"),
-      textBox(meta, 65, 103, 530, 65, 23, "blue"),
-      textBox(title, 59, 179, 560, 220, 64),
+      { ...textBox(title, 119, 152, 722, 107, 58), align: "center" },
+      { ...textBox(meta, 119, 277, 722, 90, 27), align: "center" },
     ],
   };
   const second = {
@@ -130,7 +135,9 @@ export function create({
   rail.setAttribute("aria-label", tr("slideRail"));
   canvas.setAttribute("aria-label", tr("canvas"));
   canvas.tabIndex = 0;
-  workspace.append(canvas);
+  const sheet = el("div", "wb-slide-sheet");
+  sheet.append(canvas);
+  workspace.append(sheet);
   body.append(rail, workspace);
   main.append(body);
   const page = () =>
@@ -151,36 +158,46 @@ export function create({
   };
   const undo = button(tr("undo"), "↶", () => history.travel(true)),
     redo = button(tr("redo"), "↷", () => history.travel(false));
-  const addPage = button(tr("newSlide"), "+ " + tr("oneSlide"), () => {
-    if (data.pages.length >= 64) {
-      notify(tr("slideLimit"));
-      return;
-    }
-    history.before();
-    const p = {
-      id: id(),
-      bg: "cream",
-      objects: [textBox(tr("newText"), 64, 85, 815, 130, 55)],
-    };
-    const i = data.pages.indexOf(page());
-    data.pages.splice(i + 1, 0, p);
-    data.active = p.id;
-    selected = p.objects[0].id;
-    editing = null;
-    save();
-    render();
-  });
-  const delPage = button(tr("deleteSlide"), "− " + tr("oneSlide"), () => {
-    const active = page();
-    if (!active) return;
-    history.before();
-    const i = data.pages.indexOf(active);
-    data.pages.splice(i, 1);
-    data.active = data.pages[Math.min(i, data.pages.length - 1)]?.id ?? null;
-    selected = editing = null;
-    save();
-    render();
-  });
+  const addPage = tool(
+    tr("newSlide"),
+    "slide",
+    () => {
+      if (data.pages.length >= 64) {
+        notify(tr("slideLimit"));
+        return;
+      }
+      history.before();
+      const p = {
+        id: id(),
+        bg: "cream",
+        objects: [textBox(tr("newText"), 64, 85, 815, 130, 55)],
+      };
+      const i = data.pages.indexOf(page());
+      data.pages.splice(i + 1, 0, p);
+      data.active = p.id;
+      selected = p.objects[0].id;
+      editing = null;
+      save();
+      render();
+    },
+    true,
+  );
+  const delPage = tool(
+    tr("deleteSlide"),
+    "remove",
+    () => {
+      const active = page();
+      if (!active) return;
+      history.before();
+      const i = data.pages.indexOf(active);
+      data.pages.splice(i, 1);
+      data.active = data.pages[Math.min(i, data.pages.length - 1)]?.id ?? null;
+      selected = editing = null;
+      save();
+      render();
+    },
+    true,
+  );
   function addObj(type) {
     const p = page();
     if (!p) return;
@@ -211,9 +228,9 @@ export function create({
     render();
     canvas.focus();
   }
-  const text = button(tr("insertText"), "T+", () => addObj("text")),
-    rect = button(tr("insertShape"), "▭+", () => addObj("shape")),
-    del = button(tr("removeObject"), "⌫", dropObj);
+  const text = tool(tr("insertText"), "text", () => addObj("text"), true),
+    rect = tool(tr("insertShape"), "shape", () => addObj("shape"), true),
+    del = tool(tr("removeObject"), "erase", dropObj, true);
   const entries = Object.keys(colors).map((k) => [k, tr(k)]);
   const background = select(tr("background"), entries, "cream", (v) => {
     history.before();
@@ -247,11 +264,38 @@ export function create({
       }
     },
   );
+  function changeText(style) {
+    const object = obj();
+    if (object?.type !== "text") return;
+    history.before();
+    Object.assign(object, style);
+    save();
+    render();
+  }
+  const fonts = fontPicker(tr, (attrs) =>
+    changeText(attrs.size ? { size: Math.round((attrs.size * 4) / 3) } : attrs),
+  );
+  const align = alignTools(tr, (value) => changeText({ align: value }));
+  const emphasis = ["bold", "italic", "underline"].map((key, i) => {
+    const control = button(tr(key), ["B", "I", "U"][i], () =>
+      changeText({ [key]: !obj()?.[key] }),
+    );
+    control.classList.add("wb-" + key);
+    return control;
+  });
+  const typography = ribbonGroup(
+    tr("font"),
+    stack(fonts.controls, row(...emphasis, objectColor)),
+  );
+  const paragraph = ribbonGroup(tr("paraGroup"), ...align.buttons);
+  const insert = ribbonGroup(tr("insertGroup"), text, rect, del);
+  const design = ribbonGroup(tr("designGroup"), stack(arrange, background));
   toolbar.append(
     ribbonGroup(tr("slidesGroup"), addPage, delPage),
-    ribbonGroup(tr("insertGroup"), text, rect, del),
-    ribbonGroup(tr("designGroup"), background, objectColor, arrange),
-    ribbonGroup(tr("editGroup"), undo, redo),
+    insert,
+    typography,
+    paragraph,
+    design,
   );
   const notes = el("details", "wb-slide-notes"),
     noteText = el("textarea", "wb-note-text");
@@ -287,6 +331,18 @@ export function create({
     del.disabled = objectColor.disabled = !obj();
     background.value = p?.bg ?? "cream";
     objectColor.value = obj()?.color ?? "ink";
+    const active = obj();
+    for (const control of [
+      ...fonts.controls.children,
+      ...align.buttons,
+      ...emphasis,
+    ])
+      control.disabled = active?.type !== "text";
+    fonts.update({ family: active?.family, size: active?.size * 0.75 });
+    align.update(active?.align || "left");
+    emphasis.forEach((control, i) =>
+      setPressed(control, active?.[["bold", "italic", "underline"][i]]),
+    );
   }
   function applyObjectStyle(node, o) {
     Object.assign(node.style, {
@@ -300,7 +356,13 @@ export function create({
     else {
       node.style.color = colors[o.color] ?? colors.ink;
       node.style.fontSize = (100 * (Number(o.size) || 36)) / W + "cqw";
-      node.style.textAlign = o.align === "center" ? "center" : "left";
+      node.style.fontFamily = fontStyle(o.family).fontFamily;
+      node.style.fontWeight = o.bold ? "700" : "";
+      node.style.fontStyle = o.italic ? "italic" : "";
+      node.style.textDecoration = o.underline ? "underline" : "";
+      node.style.textAlign = ["center", "right"].includes(o.align)
+        ? o.align
+        : "left";
     }
   }
   function box(o, mini) {
@@ -528,5 +590,11 @@ export function create({
     }
   });
   render();
-  return {};
+  return {
+    quick: [undo, redo],
+    tabs: [
+      [tr("insertGroup"), [insert]],
+      [tr("designGroup"), [design, paragraph]],
+    ],
+  };
 }

@@ -21,6 +21,7 @@ internal sealed partial class Shell : Form
     readonly NotifyIcon tray = new();
     readonly TrayMenu menu = new();
     readonly CaptionPin captionPin;
+    readonly PointerWakeup pointerWakeup;
     readonly System.Windows.Forms.Timer timer = new() { Interval = 40 }, saver = new() { Interval = 280 };
     readonly HashSet<string> dirty = [];
     internal readonly RemoteSession remote;
@@ -31,6 +32,7 @@ internal sealed partial class Shell : Form
     int interaction, header = 96;
     bool dragging, domBusy, exiting, initialized, keysReady, systemLocked;
     Rectangle normalBounds;
+    Rectangle? lastVisibleBounds;
     long fullyHiddenAt;
     bool localSuspendAttempt;
     Surface? parkedWorkbench;
@@ -57,6 +59,7 @@ internal sealed partial class Shell : Form
         Controls.Add(loading);
         loading.BringToFront();
         remote = new RemoteSession(site, data, OnUrl, Notify, Confirm, Interacting);
+        site.NavigationCompleted += (_, _) => RefreshWindowOrder();
         remote.FindChanged += (term, current, total) =>
         {
             if (page == "web")
@@ -79,14 +82,24 @@ internal sealed partial class Shell : Form
             BuildMenu();
             args.Cancel = menu.Items.Count == 0;
         };
-        menu.Closed += (_, _) => grace = Environment.TickCount64 + 250;
+        menu.Closed += (_, _) =>
+        {
+            grace = Environment.TickCount64 + 250;
+            TickWindow();
+        };
         Shown += async (_, _) => { await StartPanel(); };
         Resize += (_, _) => { LayoutRemote(); SaveBounds(); SyncCaptionPin(); };
         LocationChanged += (_, _) => { SaveBounds(); SyncCaptionPin(); };
         ResizeBegin += (_, _) => dragging = true;
         ResizeEnd += (_, _) => { dragging = false; SaveBounds(); };
         DpiChanged += (_, _) => BeginInvoke(() => { Bounds = Clamp(Bounds); LayoutRemote(); SyncCaptionPin(); });
-        timer.Tick += (_, _) => TickWindow();
+        pointerWakeup = new PointerWakeup(this, TickWindow);
+        timer.Tick += (_, _) =>
+        {
+            if (P.Topmost && interaction == 0 && !menu.Visible)
+                WindowOrder.KeepPinned(this, raise: false);
+            TickWindow();
+        };
         saver.Tick += (_, _) => Flush();
         SystemEvents.SessionSwitch += OnSession;
         SystemEvents.DisplaySettingsChanged += OnDisplay;
@@ -177,6 +190,7 @@ internal sealed partial class Shell : Form
     {
         interaction = Math.Max(0, interaction + (begin ? 1 : -1));
         grace = Environment.TickCount64 + 250;
+        if (!begin) TickWindow();
     }
     bool Confirm(string key, string detail)
     {
@@ -189,6 +203,7 @@ internal sealed partial class Shell : Form
     }
     void OnUrl(string url)
     {
+        RefreshWindowOrder();
         if (P.History)
         {
             P.Url = url;
@@ -251,20 +266,41 @@ internal sealed partial class Shell : Form
             catch (UnauthorizedAccessException) { Notify("saveError"); }
         }
     }
+    void RefreshWindowOrder()
+    {
+        if (P.Topmost && !exiting && interaction == 0 && !menu.Visible && !dragging)
+            WindowOrder.KeepPinned(this, raise: true);
+    }
     void TickWindow()
     {
+        if (exiting || IsDisposed || !timer.Enabled) return;
         var now = Environment.TickCount64;
         var point = Cursor.Position;
-        var area = P.Follow ? normalBounds : P.Region?.Rect ?? normalBounds;
+        var bounds = Bounds;
+        var inside = Visible && bounds.Contains(point);
+        var area = P.Follow ? (Visible ? bounds : lastVisibleBounds ?? normalBounds) : P.Region?.Rect ?? normalBounds;
         remote.SuspendWhenIdle(now);
         if (!Visible && fullyHiddenAt > 0 && now - fullyHiddenAt >= 60_000 && !localSuspendAttempt)
             SuspendLocal();
-        timer.Interval = !Visible ? 75 : state.Current is Surface.Locked or Surface.Cover || page is "home" or "settings" or "about" ? 120 : 40;
-        state.Protected = interaction > 0 || menu.Visible || dragging || domBusy || now < grace || (page is "settings" or "about" or "webtools" or "home" && state.Current is Surface.Content or Surface.Waiting);
+        var reading = Visible && (page is "web" or "novel" or "comic") &&
+            state.Current is Surface.Content or Surface.Waiting;
+        var interacting = interaction > 0 || menu.Visible || dragging || domBusy;
+        if (inside && !interacting) grace = 0;
+        state.Protected = interacting || now < grace ||
+            (page is "settings" or "about" or "webtools" or "home" && state.Current is Surface.Content or Surface.Waiting);
         var was = state.Current;
-        state.Tick(now, Visible && Bounds.Contains(point), area.Contains(point), P);
+        long preciseNow = Stopwatch.GetElapsedTime(0).Ticks / TimeSpan.TicksPerMillisecond;
+        state.Tick(preciseNow, inside, area.Contains(point), P);
         if (was != state.Current)
             ApplyState(was);
+
+        // The normal timer also handles idle suspension and serves as a fallback.
+        bool fast = reading && Visible && !state.Paused && !P.AlwaysVisible && !interacting && state.InSession;
+        int interval = P.Delay < 100 ? 4 : 10;
+        if (state.Current == Surface.Waiting)
+            interval = Math.Min(interval, state.Remaining(preciseNow, P.Delay));
+        bool fallback = fast && !pointerWakeup.Schedule(interval);
+        timer.Interval = !Visible ? 60 : fallback ? 10 : 100;
     }
     internal void RestoreExplicit(bool leaveAutomaticWorkspace = false)
     {
@@ -278,6 +314,8 @@ internal sealed partial class Shell : Form
         ApplyState(old);
         if (!Visible)
             Show();
+        RefreshWindowOrder();
+        TickWindow();
     }
     void SyncCaptionPin()
     {
@@ -296,6 +334,7 @@ internal sealed partial class Shell : Form
         var was = state.Current;
         if (was != Surface.Manual)
             parkedWorkbench = (was is Surface.Locked or Surface.Cover) ? was : null;
+        grace = 0;
         state.HideNow();
         ApplyState(was);
     }
@@ -361,6 +400,8 @@ internal sealed partial class Shell : Form
         state.Armed = true;
         grace = Environment.TickCount64 + 500;
         Route(next, recent);
+        RefreshWindowOrder();
+        TickWindow();
     }
     void ApplyState(Surface was)
     {
@@ -374,9 +415,12 @@ internal sealed partial class Shell : Form
                 ShowGhost();
             else
                 ghost.Hide();
+            if (Visible) lastVisibleBounds = Bounds;
+            // Remove the native frame promptly. WebView child layout can take
+            // several milliseconds on a busy video page.
+            Hide();
             site.Hide();
             ui.Hide();
-            Hide();
             fullyHiddenAt = Environment.TickCount64;
             return;
         }
@@ -386,6 +430,7 @@ internal sealed partial class Shell : Form
         ghost.Hide();
         if (!Visible)
             Show();
+        RefreshWindowOrder();
         if (was == Surface.Manual && parkedWorkbench is Surface parked)
         {
             parkedWorkbench = null;
@@ -464,6 +509,8 @@ internal sealed partial class Shell : Form
             site.Show();
             viewport.BringToFront();
             remote.SetBlocked(false);
+            RefreshWindowOrder();
+            TickWindow();
         }
         catch (Exception) { Notify("webError"); }
     }
@@ -561,6 +608,7 @@ internal sealed partial class Shell : Form
         exiting = true;
         SystemEvents.SessionSwitch -= OnSession;
         SystemEvents.DisplaySettingsChanged -= OnDisplay;
+        pointerWakeup.Dispose();
         timer.Dispose();
         saver.Dispose();
         Flush();

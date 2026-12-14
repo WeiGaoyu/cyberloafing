@@ -860,27 +860,42 @@ dialog footer {
 .autoWorkspace #bar {
   display: none;
 }
+body:is([data-page="document"], [data-page="sheet"], [data-page="slides"]):not(
+    .showAppBar
+  )
+  #bar {
+  display: none;
+}
 .workspaceTitle {
-  --accent: #315f9d;
-  color: #24364b;
-  background: #f0f4fa;
-  padding: 4px 10px;
-  gap: 7px;
+  --accent: #2b579a;
+  background: var(--accent);
+  color: #fff;
+  padding: 2px 9px;
+  gap: 5px;
+  border: 0;
 }
 .workspaceTitle[data-kind="sheet"] {
-  --accent: #237455;
-  background: #edf6f0;
+  --accent: #217346;
 }
 .workspaceTitle[data-kind="slides"] {
-  --accent: #ae513c;
-  background: #fcf3ee;
+  --accent: #b7472a;
 }
-.workspaceMark {
-  width: 24px;
-  height: 24px;
-  border-radius: 4px;
-  color: white;
-  background: var(--accent);
+.workspaceTitle :is(select, .workspaceMark, .returnButton) {
+  color: inherit;
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 2px;
+  min-height: 28px;
+  padding: 2px 5px;
+  font-size: 12px;
+}
+.workspaceTitle :is(button, select):hover:enabled {
+  background: #ffffff25;
+}
+.workspaceTitle :is(button, select):focus-visible {
+  outline-color: white;
+}
+.workspaceTitle .workspaceMark {
   display: grid;
   place-items: center;
 }
@@ -889,30 +904,55 @@ dialog footer {
   height: 16px;
 }
 .workspaceTitle select {
-  font-weight: 600;
-  max-width: 36%;
-  background: transparent;
-  border: 0;
+  max-width: 31%;
+}
+.workspaceTitle option {
+  color: #212529;
+  background: white;
 }
 .workspaceFilename {
-  font:
-    12px/1.4 "Segoe UI",
-    "Microsoft YaHei UI",
-    sans-serif;
-  min-width: 0;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  max-width: calc(100% - 490px);
+  font-size: 13px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
-.returnButton {
+.workspaceTitle .returnButton {
   display: inline-flex;
   align-items: center;
   gap: 5px;
   white-space: nowrap;
   flex: none;
-  color: #28415a;
-  background: #ffffffd9;
-  font-size: 12px;
+  border-color: #ffffff70;
+  padding-inline: 9px;
+}
+@media (max-width: 650px) {
+  .workspaceTitle .workspaceFilename {
+    display: none;
+  }
+  .workspaceTitle .wb-quick .wb-button {
+    padding: 2px;
+    min-width: 22px;
+  }
+}
+@media (max-width: 380px) {
+  .workspaceTitle {
+    gap: 1px;
+  }
+  .workspaceTitle .returnButton {
+    padding-inline: 3px;
+  }
+  .workspaceTitle .returnButton svg {
+    display: none;
+  }
+  .workspaceTitle select {
+    min-width: 0;
+    max-width: 28%;
+    padding-inline: 2px;
+  }
 }
 .workspaceTitle[data-kind="code"] {
   background: #202327;
@@ -945,9 +985,7 @@ dialog footer {
   .workspaceTitle {
     padding-inline: 5px;
   }
-  .workspaceTitle .fill {
-    display: none;
-  }
+
   .workspaceFilename {
     flex: 1;
   }
@@ -970,9 +1008,7 @@ dialog footer {
   .modePicker > svg:last-child {
     right: 4px;
   }
-  .workspaceMark {
-    display: none;
-  }
+
   .workspaceFilename {
     font-size: 11px;
   }

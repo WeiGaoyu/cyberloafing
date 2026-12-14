@@ -68,6 +68,73 @@ internal sealed partial class Driver
         await Has("[data-nav=content]");
         await Js(shell.ui, "(()=>{const s=document.querySelector('[data-nav=content]');s.value=" + JsonSerializer.Serialize(kind) + ";s.dispatchEvent(new Event('change',{bubbles:true}));})()");
     }
+    async Task OfficeLayouts()
+    {
+        foreach (var (kind, selector) in new[] { ("document", ".ProseMirror"), ("sheet", ".wb-grid"), ("slides", ".wb-canvas") })
+        {
+            await Go(kind, selector);
+            foreach (var width in new[] { 360, 700, 900, 1440, 1920 })
+            {
+                shell.WindowState = width == 1920 ? FormWindowState.Maximized : FormWindowState.Normal;
+                if (width != 1920)
+                    shell.Size = new Size(width, width == 360 ? 240 : width == 700 ? 480 : width == 900 ? 660 : 980);
+                await Task.Delay(360);
+                var size = await Js(shell.ui, "({width:innerWidth, height:innerHeight,stage:document.querySelector('.wb-stage').clientHeight})");
+                metadata[kind + width] = size;
+                if (!await Is("document.documentElement.scrollWidth<=innerWidth+1 && document.querySelector('.wb-stage').clientHeight>=20"))
+                    throw new InvalidOperationException(kind + " layout " + size);
+                await Capture(kind + width, currentSize: true);
+            }
+        }
+    }
+    async Task HideLatency()
+    {
+        await Web();
+        shell.data.P.HiddenMode = "hide";
+        shell.data.P.AlwaysVisible = false;
+        var samples = new Dictionary<int, List<double>>();
+        int interrupted = 0;
+        foreach (int delay in new[] { 0, 10, 30, 50, 80, 95, 100 })
+        {
+            shell.data.P.Delay = delay;
+            var times = new List<double>();
+            samples.Add(delay, times);
+            while (times.Count < 7)
+            {
+                if (interrupted > 8) throw new InvalidOperationException("Pointer in use during measurement");
+                PointInside();
+                var inside = Cursor.Position;
+                await Task.Delay(180 + 13*times.Count);
+                if (Cursor.Position != inside) { interrupted++; continue; }
+                if (!shell.site.Visible || shell.site.CoreWebView2.IsMuted || shell.state.Current != Surface.Content)
+                    throw new InvalidOperationException("Video not fully restored before exit");
+                var hidden = new TaskCompletionSource<double>(TaskCreationOptions.RunContinuationsAsynchronously);
+                var watch = Stopwatch.StartNew();
+                void Changed(object? sender, EventArgs args)
+                {
+                    if (!shell.Visible) hidden.TrySetResult(watch.Elapsed.TotalMilliseconds);
+                }
+                shell.VisibleChanged += Changed;
+                try
+                {
+                    var area = Screen.FromControl(shell).WorkingArea;
+                    var outside = new Point(area.Left + 70, area.Top + 60);
+                    watch.Restart();
+                    Cursor.Position = outside;
+                    await Task.WhenAny(hidden.Task,Task.Delay(800));
+                    if (Cursor.Position != outside) { interrupted++; continue; }
+                    if (!hidden.Task.IsCompleted) throw new TimeoutException("Stationary pointer outside window");
+                    times.Add(Math.Round(await hidden.Task, 1));
+                    if (!shell.site.CoreWebView2.IsMuted) throw new InvalidOperationException("Audio not blocked at hide");
+                }
+                finally { shell.VisibleChanged -= Changed; }
+            }
+            Console.WriteLine($"{delay} ms -> {string.Join(", ", times)}");
+            if (times.Order().ElementAt(3) > delay + 25) throw new InvalidOperationException("Excess latency");
+        }
+        metadata["interruptedByPointerMovement"] = interrupted;
+        metadata["nativeHideMilliseconds"] = samples;
+    }
     async Task Scenes()
     {
         await Case("home and keyboard navigation", async () =>
@@ -256,7 +323,7 @@ internal sealed partial class Driver
         await Case("four locked workbenches and native draft persistence", async () =>
         {
             await Go("document", ".ProseMirror");
-            await Click(".ProseMirror");
+            await Click(".ProseMirror p");
             await Key("End", 35, 2);
             await Key("Enter", 13);
             await Type("河岸观察记录");
@@ -265,7 +332,7 @@ internal sealed partial class Driver
             await Task.Delay(400);
             if (shell.state.Current != Surface.Locked)
                 throw new InvalidOperationException("editor unlocked by cursor");
-            await Click(".ProseMirror");
+            await Click(".ProseMirror p");
             await Key("Home", 36, 2);
             await Capture("workbench-document");
             await Go("sheet", ".wb-grid");
@@ -277,7 +344,7 @@ internal sealed partial class Driver
             await Capture("workbench-sheet");
             await Go("slides", ".wb-canvas");
             await Capture("workbench-slides");
-            await Click(".wb-slides .wb-toolbar button");
+            await Click(".wb-slides .wb-toolbar .wb-large");
             await Until("document.querySelectorAll('.wb-slide-link').length===3", "new slide");
             await Go("code", ".cm-editor");
             await Click(".cm-content");
@@ -465,7 +532,7 @@ internal sealed partial class Driver
             throw new InvalidOperationException("workbench did not mute native view");
         await Go("document", ".ProseMirror");
         await Capture("frame-04");
-        await Click(".ProseMirror");
+        await Click(".ProseMirror p");
         await Key("End", 35, 2);
         await Key("Enter", 13);
         await Type("记录潮线和渡船靠岸时间。");

@@ -181,6 +181,7 @@ internal sealed partial class Shell
                     {
                         domBusy = arg.GetBoolean();
                         grace = Environment.TickCount64 + 240;
+                        if (!domBusy) TickWindow();
                     }
                     break;
                 case "restore":

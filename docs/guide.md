@@ -12,6 +12,12 @@
 | 在工作台动手 | 文档可排版、查找、开关标尺。表格支持 A1 引用和 `=SUM(D2:D4)`，底部可以改表名。演示支持拖动对象和演讲者备注。深色代码编辑器有文件树、标签、查找替换和撤销。四种编辑器都会保存本机草稿。 |
 | 整理首页 | 最近记录旁的叉号移除单条，清空移除整份列表，旁边的箭头收起。收起状态会记住，读物、收藏和草稿继续保留。 |
 
+## 在小窗里点视频
+
+点视频卡片或新标签链接，页面会在当前小窗里打开。按地址栏左边的后退箭头回到列表。如果想换到系统浏览器，点 **更多 → 在默认浏览器打开**。网站登录、地区限制和验证码依旧由网站处理。
+
+工作台上方有保存、撤销和重做。手动打开工作台时，左上角的四格按钮可以展开应用导航。点右侧折叠箭头给正文腾地方，点「开始」展开工具。窄窗中点击工具组图标即可展开。右下角可拖动缩放条。工作表标签旁的 ⊕ 新建一张工作表，点击当前表名可直接改名。幻灯片「视图」里能切换缩略图、标尺和参考线。
+
 ## 用键盘和滚轮读
 
 打开任意小说，点右上角 **Aa · 字号** 进入「阅读选项」。在 **翻页按键** 中选左右键、上下键或不绑定。**普通滚轮** 可以连续滚动，也可以一次翻一屏。两项可自由搭配。默认左右键翻页、滚轮连续滚动。章内每次保留一小段重叠文字，章末再翻进入下一章，章首往回翻落在上一章末尾。Page Up / Page Down 也可翻页。
@@ -29,6 +35,10 @@
 升级前从托盘退出，双击新安装器。同一 Windows 用户可以沿用或更换程序目录。设置、读物、草稿和网站会话存于 `%LOCALAPPDATA%\cyberloafing`。**设置 → 关于 → 卸载应用** 和 Windows 已安装应用都能启动向导。默认保留数据，想清理时可以分别勾选三类。安装包自带 .NET。若电脑缺少 WebView2，向导会从微软下载。
 
 ## English
+
+Follow a video card or a new-tab link in the same window. Use Back to return to the list. To switch to your system browser, choose **More → Open in default browser**. Sign-in and verification prompts are controlled by each site.
+
+In the manual workspace, use the four-square button to reveal app navigation. The ribbon folds into groups as you narrow the window. Click a group for its tools, or collapse the ribbon for more space. Use ⊕ to add a worksheet and click the active sheet name to rename it. In slides, **View** toggles rulers, guides and thumbnails.
 
 Install the Windows x64 EXE, then use the dropdown beside **Home**. Pin the little window from the native title bar or **Settings → Window & trigger**. **Keep visible** controls what happens when the pointer leaves.
 

@@ -4,7 +4,7 @@
 <p align="center"><a href="https://github.com/WeiGaoyu/cyberloafing/actions/workflows/windows.yml"><img alt="Windows build" src="https://github.com/WeiGaoyu/cyberloafing/actions/workflows/windows.yml/badge.svg"></a> <a href="https://github.com/WeiGaoyu/cyberloafing/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/WeiGaoyu/cyberloafing?label=release&amp;color=417d73"></a> <a href="LICENSE"><img alt="Apache 2.0" src="https://img.shields.io/badge/license-Apache--2.0-536778"></a></p>
 <p align="center"><a href="https://github.com/WeiGaoyu/cyberloafing/tree/metrics"><img alt="Stars" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FWeiGaoyu%2Fcyberloafing%2Fmetrics%2Fhistory.json&amp;query=%24.samples%5B-1%3A%5D.stars&amp;label=stars&amp;color=526b86"></a> <a href="https://github.com/WeiGaoyu/cyberloafing/tree/metrics"><img alt="Forks" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FWeiGaoyu%2Fcyberloafing%2Fmetrics%2Fhistory.json&amp;query=%24.samples%5B-1%3A%5D.forks&amp;label=forks&amp;color=477565"></a> <a href="https://github.com/WeiGaoyu/cyberloafing/tree/metrics"><img alt="Installer downloads" src="https://img.shields.io/badge/dynamic/json?url=https%3A%2F%2Fraw.githubusercontent.com%2FWeiGaoyu%2Fcyberloafing%2Fmetrics%2Fhistory.json&amp;query=%24.samples%5B-1%3A%5D.downloads&amp;label=downloads&amp;color=73618c"></a></p>
 <p align="center"><a href="README.md">简体中文</a> · <a href="README.en.md">English</a></p>
-<p align="center"><strong><a href="https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.2.0/cyberloafing-0.2.0-windows-x64-setup.exe">Download for Windows</a></strong> · <a href="https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.2.0/cyberloafing-0.2.0-windows-x64-setup.zip">ZIP</a> · <a href="https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.2.0/SHA256SUMS.txt">SHA-256</a></p>
+<p align="center"><strong><a href="https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.3.0/cyberloafing-0.3.0-windows-x64-setup.exe">Download for Windows</a></strong> · <a href="https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.3.0/cyberloafing-0.3.0-windows-x64-setup.zip">ZIP</a> · <a href="https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.3.0/SHA256SUMS.txt">SHA-256</a></p>
 <p align="center"><a href="docs/guide.md">Pocket guide</a> · <a href="https://github.com/WeiGaoyu/cyberloafing/releases/latest">Release notes</a> · <a href="https://github.com/WeiGaoyu/cyberloafing/issues">Feedback</a></p>
 
 ## Meet your desk fish
@@ -15,10 +15,10 @@ Double-click the EXE, pick a language and a folder, and open the little window. 
 
 | Pick a channel | Make yourself at home |
 | --- | --- |
-| Web & video | Open a favorite site. The window can hide and mute when you leave. A video you paused yourself stays paused when you return. |
+| Web & video | Open video links in the same window and go back to your feed. The window can hide and mute when you leave. A video you paused yourself stays paused when you return. |
 | Books | Drop in a TXT or EPUB, choose a comfortable font, and bookmark the good bits. Pick arrow keys or the wheel for page turns and Ctrl + wheel for text size. |
 | Comics | Open a CBZ or a folder of pictures, flip pages or scroll a strip, and use Ctrl + wheel to zoom around the pointer. |
-| Workspace | Jot something down, do the math in a sheet, arrange a slide, or edit a code file. Drafts save locally. |
+| Workspace | Format a document, switch worksheets, arrange slides or edit code. The ribbon adapts to your window and drafts save locally. |
 
 Use the dropdown beside **Home** to switch channels. Pin the window from its title bar. Remove, clear or collapse recent items on the home page. Select a workspace as the pointer-leave action in **Settings → Window & trigger** and you can keep editing when the pointer comes back. Click **Return to content** in the upper right to bring the original page back.
 

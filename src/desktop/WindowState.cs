@@ -24,6 +24,7 @@ internal sealed class WindowState
     }
     bool mustLeave;
     long since;
+    public int Remaining(long now, int delay) => (int)Math.Clamp(delay - (now - since), 1, Math.Max(1, delay));
     public void Show()
     {
         Current = Surface.Content;

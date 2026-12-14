@@ -98,6 +98,40 @@ sealed class NavigationChecks(Shell shell, FixtureSite a, FixtureSite b)
         JsonSerializer.Deserialize<JsonElement[]>(value)?.Any(item => item.GetProperty("kind").GetString() == "web" && item.GetProperty("id").GetString() == url) == true;
     static bool HasFavorite(string value, string url) => JsonSerializer.Deserialize<string[]>(value)?.Contains(url) == true;
 
+    async Task CheckNewWindows()
+    {
+        var core = Site.CoreWebView2;
+        int handled = 0;
+        void Requested(object? sender, CoreWebView2NewWindowRequestedEventArgs e)
+        {
+            if (e.Handled && e.IsUserInitiated) handled++;
+        }
+        core.NewWindowRequested += Requested;
+        try
+        {
+            foreach (string kind in new[] { "link", "script" })
+            {
+                string target = b.Url + "?from=" + kind + "#position";
+                var action = kind == "link"
+                    ? $"link.href={J(target)};link.target='_blank';link.rel='noopener';"
+                    : $"link.onclick=()=>window.open({J(target)},'_blank');";
+                string expression = "(()=>{const link=document.createElement('a');" + action +
+                    "link.textContent='Video';document.body.append(link);link.click()})()";
+                await core.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
+                    JsonSerializer.Serialize(new { expression, userGesture = true }));
+                Console.WriteLine("Request " + kind + " handled " + handled);
+                await At("b");
+                await Until("Address bar updated", () => Truth(Panel, $"document.querySelector('#address').value==={J(target)}"));
+                Check(shell.remote.Url == target && core.CanGoBack && !shell.TopMost, "Popup destination or pin preference changed");
+                await Button("back");
+                await At("a");
+            }
+            Check(handled == 2, "Expected two user-initiated new windows");
+            Pass("same-view-new-window", new { handled, sameWebView=core == Site.CoreWebView2, back=true, pinOff=!shell.TopMost });
+        }
+        finally { core.NewWindowRequested -= Requested; }
+    }
+
     public async Task Exercise()
     {
         await Nav("web");
@@ -109,6 +143,8 @@ sealed class NavigationChecks(Shell shell, FixtureSite a, FixtureSite b)
         string[] expected = ["https://www.bilibili.com/", "https://www.douyin.com/", "https://www.youtube.com/"];
         Check(expected.All(url => JsonSerializer.Deserialize<string[]>(presets)!.Contains(url)), "Missing preset");
         Pass("preset-list", expected);
+        await CheckNewWindows();
+
         await Settings("media");
         await AddSite("Local quay A", a.Url);
         await AddSite("Local quay B", b.Url);

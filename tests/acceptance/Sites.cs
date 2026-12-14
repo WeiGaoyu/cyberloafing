@@ -4,6 +4,95 @@ using System.Diagnostics;
 using System.Text.Json;
 internal sealed partial class Driver
 {
+    async Task VideoLinks()
+    {
+        shell.data.P.AlwaysVisible = true;
+        shell.OpenPage("web");
+        await Wait(() => Task.FromResult(shell.site.Visible && shell.site.CoreWebView2 != null), "remote initialization");
+        var core = shell.site.CoreWebView2;
+        core.IsMuted = true;
+        int windows = 0, handled = 0;
+        core.NewWindowRequested += (_, e) =>
+        {
+            if (!e.IsUserInitiated) return;
+            windows++;
+            if (e.Handled) handled++;
+        };
+        foreach (var (domain, listing, route) in new[] {
+            ("bilibili.com", "https://www.bilibili.com/", "/video/"),
+            ("douyin.com", "https://www.douyin.com/search/%E9%A3%8E%E6%99%AF", "/video/"),
+            ("youtube.com", "https://www.youtube.com/@NASA/videos", "/watch?v=") })
+        {
+            string result = "listing unavailable";
+            var before = windows;
+            int status = 0;
+            void Completed(object? sender, Microsoft.Web.WebView2.Core.CoreWebView2NavigationCompletedEventArgs e)
+            {
+                if (e.WebErrorStatus != Microsoft.Web.WebView2.Core.CoreWebView2WebErrorStatus.OperationCanceled)
+                    status = e.HttpStatusCode;
+            }
+            core.NavigationCompleted += Completed;
+            try
+            {
+                shell.remote.Navigate(listing);
+                await Wait(() => Task.FromResult(new Uri(core.Source).Host.EndsWith("." + domain) && status > 0), "listing", 18000);
+                result = "no visible video link";
+                var find = $$"""
+                    (() => {
+                      const link = [...document.links].find(a => {
+                        const u = new URL(a.href,location.href);
+                        const r = a.getBoundingClientRect();
+                        return (u.hostname === '{{domain}}' || u.hostname.endsWith('.{{domain}}')) &&
+                          ((u.pathname+u.search).startsWith('{{route}}') || (u.hostname.endsWith('.douyin.com') && u.searchParams.has('modal_id'))) && r.width>20 && r.height>15;
+                      });
+                      if (!link) return false;
+                      link.scrollIntoView({block:'center',inline:'center'});
+                      link.dataset.linkProbe = 'card';
+                      return true;
+                    })()
+                    """;
+                await Until(find, "video card", shell.site, 10500);
+                await Task.Delay(250);
+                result = "card found, navigation unconfirmed";
+                await Protocol(shell.site, "Runtime.evaluate", new
+                {
+                    expression = "document.querySelector('[data-link-probe=card]').click()",
+                    userGesture = true
+                });
+                await Wait(() => Task.FromResult(Uri.TryCreate(core.Source, UriKind.Absolute, out var uri) &&
+                    (uri.Host == domain || uri.Host.EndsWith("." + domain)) &&
+                    (uri.PathAndQuery.StartsWith(route) || domain == "youtube.com" && uri.AbsolutePath == "/watch" || domain == "douyin.com" && uri.Query.Contains("modal_id="))), "video URL", 11000);
+                await Task.Delay(1400);
+                result = "video route opened in same WebView";
+            }
+            catch (Exception e) when (e is TimeoutException or InvalidOperationException or System.Runtime.InteropServices.COMException) { }
+            finally { core.NavigationCompleted -= Completed; }
+            var listingState = await Js(shell.site, """
+                ({links:document.links.length, players:document.querySelectorAll('video').length,
+                  challenge:!!document.querySelector('[id*=captcha],iframe[src*=captcha]'),
+                  signIn:!!document.querySelector('[class*=login-mask],[class*=login-modal]')})
+                """);
+            bool pinned = (GetWindowLong(shell.Handle, -20) & 8) != 0;
+            websites.Add(new { domain, result, status, listingState, path = new Uri(core.Source).AbsolutePath.Split('/').ElementAtOrDefault(1), newWindowRequests = windows - before, pinned });
+            Console.WriteLine($"{domain}: {result} HTTP {status}, requests {windows-before}, topmost {pinned}");
+        }
+        // Search may present a verification challenge. Test the same user gesture
+        // from a local listing as well, without depending on a platform account.
+        shell.remote.Navigate(server.Url);
+        await Until("document.body?.dataset.ready==='1'", "local listing", shell.site);
+        const string video = "https://www.douyin.com/video/7713912293218436800";
+        var prior = windows;
+        await Protocol(shell.site, "Runtime.evaluate", new
+        {
+            expression = "(()=>{const a=document.createElement('a');a.href='" + video + "';a.target='_blank';document.body.append(a);a.click()})()",
+            userGesture = true
+        });
+        await Wait(() => Task.FromResult(core.Source.StartsWith(video)), "Douyin target URL", 18000);
+        if (windows != prior + 1 || core != shell.site.CoreWebView2)
+            throw new InvalidOperationException("Douyin new-window request not retained");
+        websites.Add(new { domain="douyin.com", result="local target=_blank link reached public video URL in same WebView", pinned=(GetWindowLong(shell.Handle,-20)&8)!=0 });
+        if (windows != handled) throw new InvalidOperationException("An unhandled window request escaped");
+    }
     async Task SiteMatrix()
     {
         shell.data.P.AlwaysVisible = true;

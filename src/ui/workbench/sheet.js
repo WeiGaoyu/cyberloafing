@@ -6,6 +6,12 @@ import {
   select,
   input,
   ribbonGroup,
+  row,
+  stack,
+  tool,
+  fontPicker,
+  fontStyle,
+  alignTools,
   History,
   hotkey,
   clamp,
@@ -27,7 +33,7 @@ import { example } from "./examples.js";
 function seed(lang) {
   const data = {
     rows: 28,
-    cols: 10,
+    cols: 26,
     cells: {},
     widths: { 0: 148 },
     heights: {},
@@ -62,19 +68,30 @@ export function create({
   notify,
   onTitle,
 }) {
-  let data = draft.load(() => seed(lang));
+  // A single-sheet draft opens as the first worksheet of a workbook.
+  const saved = draft.load(() => seed(lang));
+  let sheets = Array.isArray(saved.sheets) ? saved.sheets : [saved];
   if (
-    !Number.isInteger(data.rows) ||
-    !Number.isInteger(data.cols) ||
-    !data.cells ||
-    !data.widths ||
-    !data.heights
+    !sheets.length ||
+    !sheets.every(
+      (item) =>
+        item &&
+        Number.isInteger(item.rows) &&
+        Number.isInteger(item.cols) &&
+        item.cells &&
+        item.widths &&
+        item.heights,
+    )
   ) {
     draft.backup();
-    data = seed(lang);
+    sheets = [seed(lang)];
   }
-  data.rows = clamp(data.rows, 1, MAX_ROWS);
-  data.cols = clamp(data.cols, 1, MAX_COLS);
+  let current = clamp(saved.current | 0, 0, sheets.length - 1);
+  let data = sheets[current];
+  for (const sheet of sheets) {
+    sheet.rows = clamp(sheet.rows, 1, MAX_ROWS);
+    sheet.cols = clamp(sheet.cols, 1, MAX_COLS);
+  }
   const safePoint = (p) =>
     Array.isArray(p)
       ? [clamp(p[0] | 0, 0, data.rows - 1), clamp(p[1] | 0, 0, data.cols - 1)]
@@ -87,15 +104,32 @@ export function create({
   if (data.inflight && coords(data.inflight.id)) {
     writeCell(data, data.inflight.id, { v: String(data.inflight.v) });
     delete data.inflight;
-    draft.change(data);
+    draft.change({ sheets, current });
   }
   const form = el("div", "wb-formula"),
     addr = input(tr("address")),
     fx = el("span", "wb-fx", "ƒx"),
-    bar = input(tr("formula"));
+    bar = el("textarea", "wb-input wb-expression");
+  bar.setAttribute("aria-label", tr("formula"));
+  bar.rows = 1;
   addr.classList.add("wb-address");
   bar.maxLength = 32768;
-  form.append(addr, fx, bar);
+  const accept = button(tr("applyValue"), "✓", () => {
+    finish();
+    viewport.focus();
+  });
+  const cancel = button(tr("cancel"), "×", () => {
+    finish(true);
+    viewport.focus();
+  });
+  for (const command of [accept, cancel])
+    command.onmousedown = (event) => event.preventDefault();
+  const expand = button(tr("expandBar"), "⌄", () => {
+    const expanded = form.classList.toggle("expanded");
+    expand.textContent = expanded ? "⌃" : "⌄";
+    expand.setAttribute("aria-expanded", String(expanded));
+  });
+  form.append(addr, cancel, accept, fx, bar, expand);
   const viewport = el("div", "wb-grid-scroll"),
     table = el("table", "wb-grid");
   viewport.tabIndex = 0;
@@ -107,17 +141,30 @@ export function create({
     cols = [],
     rows = [],
     highlighted = new Set();
-  const change = () => draft.change(data);
-  const history = new History(
-    () => data,
-    (old) => {
-      data = old;
-      anchor = safePoint(data.anchor);
-      end = anchor.slice();
-      change();
-      build();
-    },
-  );
+  const change = () => {
+    sheets[current] = data;
+    draft.change({ sheets, current });
+  };
+  const histories = new Map();
+  function sheetHistory() {
+    if (!histories.has(current))
+      histories.set(
+        current,
+        new History(
+          () => data,
+          (old) => {
+            data = old;
+            anchor = safePoint(data.anchor);
+            end = anchor.slice();
+            change();
+            syncTitle();
+            build();
+          },
+        ),
+      );
+    return histories.get(current);
+  }
+  let history = sheetHistory();
   const undo = button(tr("undo"), "↶", () => {
       finish();
       history.travel(true);
@@ -163,40 +210,123 @@ export function create({
       true,
     );
   };
+  const fonts = fontPicker(tr, applyStyle);
+  const underline = button(tr("underline"), "U", () =>
+    applyStyle({ u: !data.cells[address(...anchor)]?.u }),
+  );
+  underline.style.textDecoration = "underline";
+  const align = alignTools(tr, (value) => applyStyle({ align: value }));
+  const presets = ["currency", "percent", "number"].map((format, i) =>
+    button(tr(format), ["¥", "%", "0.00"][i], () => applyStyle({ format })),
+  );
+  const sum = () => {
+    const { r0, c0, r1, c1 } = bounds(anchor, end);
+    const below = r1 + 1 < data.rows;
+    const right = c1 + 1 < data.cols;
+    if (!below && !right) {
+      notify(tr("sheetLimit"));
+      return;
+    }
+    const target = below ? [r1 + 1, c0] : [r0, c1 + 1];
+    if (data.cells[address(...target)]?.v) {
+      notify(tr("sumSpace"));
+      return;
+    }
+    move(target, false, true);
+    start(false, "=SUM(" + address(r0, c0) + ":" + address(r1, c1) + ")");
+    finish();
+    viewport.focus();
+  };
+  const insertCells = ribbonGroup(
+    tr("cellsGroup"),
+    tool(tr("addRow"), "row", () => add(true), true),
+    tool(tr("addColumn"), "column", () => add(false), true),
+  );
+  const formulas = ribbonGroup(
+    tr("formulas"),
+    tool(tr("sum"), "sum", sum, true),
+  );
   toolbar.append(
-    ribbonGroup(tr("editGroup"), undo, redo),
-    ribbonGroup(tr("formatGroup"), bold, italic, formats, fill),
     ribbonGroup(
-      tr("cellsGroup"),
-      button(tr("addRow"), "+ " + tr("sheetRows"), () => add(true)),
-      button(tr("addColumn"), "+ " + tr("sheetCols"), () => add(false)),
+      tr("font"),
+      stack(fonts.controls, row(bold, italic, underline, fill)),
+    ),
+    ribbonGroup(tr("alignment"), ...align.buttons),
+    ribbonGroup(tr("number"), stack(formats, row(...presets))),
+    insertCells,
+    formulas,
+    ribbonGroup(
+      tr("editGroup"),
+      tool(tr("clearValues"), "erase", () => applyStyle({ v: "" }), true),
     ),
   );
   const sheetTab = el("input", "wb-sheet-name");
-  sheetTab.value =
-    typeof data.name === "string" && data.name.trim()
-      ? data.name
-      : tr("gridName");
   sheetTab.maxLength = 48;
   sheetTab.setAttribute("aria-label", tr("renameSheet"));
   sheetTab.title = tr("renameSheet");
-  const syncSheet = () => {
-    const name = sheetTab.value.trim() || tr("gridName");
-    sheetTab.value = name;
+  const tabStrip = el("div", "wb-sheet-tabs");
+  const names = el("div", "wb-tab-names");
+  const addSheet = button(tr("addSheet"), "⊕", () => {
+    if (sheets.length >= 16) return;
+    sheets.push({
+      name: "Sheet" + (sheets.length + 1),
+      rows: 28,
+      cols: 26,
+      cells: {},
+      widths: {},
+      heights: {},
+      anchor: [0, 0],
+    });
+    switchSheet(sheets.length - 1);
+  });
+  const sheetName = (item, index) =>
+    (typeof item.name === "string" && item.name.trim()) ||
+    (index ? "Sheet" + (index + 1) : tr("gridName"));
+  function syncTitle() {
+    sheetTab.value = sheetName(data, current);
+    onTitle?.(sheetTab.value + " · " + tr("sheetDraft"));
+  }
+  function drawTabs() {
+    syncTitle();
+    names.replaceChildren(
+      ...sheets.map((sheet, i) =>
+        i === current
+          ? sheetTab
+          : button(sheetName(sheet, i), null, () => switchSheet(i)),
+      ),
+    );
+    addSheet.disabled = sheets.length >= 16;
+    sheetTab.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+  function switchSheet(index) {
+    finish();
+    current = index;
+    data = sheets[current];
+    history = sheetHistory();
+    anchor = safePoint(data.anchor);
+    end = anchor.slice();
+    drawTabs();
+    build();
+    move(anchor, false, true);
+    change();
+  }
+  function rename() {
+    const name = sheetTab.value.trim() || sheetName(data, current);
     if (name !== data.name) {
+      history.before();
       data.name = name;
       change();
     }
-    onTitle?.(name + " · " + tr("sheetDraft"));
-  };
-  sheetTab.onchange = syncSheet;
+    syncTitle();
+    selection();
+  }
+  sheetTab.onchange = rename;
   sheetTab.onkeydown = (e) => {
     if (e.key === "Enter" && !e.isComposing) sheetTab.blur();
   };
-  const tabStrip = el("div", "wb-sheet-tabs");
-  tabStrip.append(sheetTab);
+  tabStrip.append(names, addSheet);
   main.append(tabStrip);
-  onTitle?.(sheetTab.value + " · " + tr("sheetDraft"));
+  drawTabs();
   function selected(fn) {
     const b = bounds(anchor, end);
     for (let r = b.r0; r <= b.r1; r++)
@@ -278,7 +408,7 @@ export function create({
     cg.append(cornerCol);
     const thead = el("thead"),
       headers = el("tr"),
-      corner = el("th", "", "▧");
+      corner = el("th", "", "◢");
     corner.title = tr("selectAll");
     corner.dataset.all = "1";
     headers.append(corner);
@@ -330,6 +460,11 @@ export function create({
         out !== "" && Number.isFinite(Number(out)),
       );
       td.classList.toggle("wb-bold", !!cell?.b);
+      Object.assign(td.style, fontStyle(cell?.family, cell?.size));
+      td.style.textDecoration = cell?.u ? "underline" : "";
+      td.style.textAlign = ["left", "center", "right"].includes(cell?.align)
+        ? cell.align
+        : "";
       td.classList.toggle("wb-italic", !!cell?.i);
       td.classList.toggle(
         "wb-error",
@@ -363,11 +498,23 @@ export function create({
     if (document.activeElement !== bar && !editor) bar.value = cell?.v || "";
     setPressed(bold, cell?.b);
     setPressed(italic, cell?.i);
+    fonts.update(cell);
+    setPressed(underline, cell?.u);
+    align.update(cell?.align || "");
+    table
+      .querySelectorAll("th.active")
+      .forEach((th) => th.classList.remove("active"));
+    table
+      .querySelector('th[data-col="' + anchor[1] + '"]')
+      ?.classList.add("active");
+    table
+      .querySelector('th[data-row="' + anchor[0] + '"]')
+      ?.classList.add("active");
     formats.value = cell?.format || "general";
     fill.value = cell?.fill || "none";
     undo.disabled = !history.past.length;
     redo.disabled = !history.future.length;
-    caption.textContent = tr("gridName") + "  ·  " + range;
+    caption.textContent = sheetTab.value + "  ·  " + range;
   }
   function move(p, extend, scroll) {
     finish();
@@ -580,7 +727,27 @@ export function create({
   });
   build();
   return {
-    commit: () => finish(),
+    quick: [undo, redo],
+    tabs: [
+      [tr("insertGroup"), [insertCells]],
+      [
+        tr("formulas"),
+        [
+          formulas,
+          ...["SUM", "A1+B1", "A1*B1"].map((expr) =>
+            button("=" + expr, "=" + expr, () => {
+              viewport.focus();
+              start(false, expr === "SUM" ? "=SUM()" : "=" + expr);
+              if (expr === "SUM") editor.setSelectionRange(5, 5);
+            }),
+          ),
+        ],
+      ],
+    ],
+    commit() {
+      finish();
+      if (document.activeElement === sheetTab) rename();
+    },
     dispose() {
       window.removeEventListener("pointerup", stop);
     },

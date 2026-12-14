@@ -6,7 +6,7 @@ internal static class AcceptanceProgram
     [STAThread]
     static int Main(string[] args)
     {
-        if (args.Length != 4 || args[0] is not ("suite" or "warm" or "perf" or "sites" or "suspend" or "system" or "webflow") || !long.TryParse(args[3], out var ticks))
+        if (args.Length != 4 || args[0] is not ("suite" or "warm" or "perf" or "sites" or "suspend" or "system" or "webflow" or "links" or "latency" or "office") || !long.TryParse(args[3], out var ticks))
             return 2;
         var root = Path.GetFullPath(args[1]);
         var outDir = Path.GetFullPath(args[2]);

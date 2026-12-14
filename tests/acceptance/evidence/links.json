@@ -1,0 +1,64 @@
+{
+  "metadata": {
+    "startupMs": 3159,
+    "runtime": "158.0.4370.61",
+    "system": "Microsoft Windows NT 10.0.19045.0",
+    "dotnet": "10.0.15",
+    "logicalProcessors": 12,
+    "deviceDpi": 120,
+    "screenCount": 2,
+    "screenPx": "{Width=1920, Height=1080}",
+    "utc": "2026-12-14T07:06:04.6752463Z"
+  },
+  "checks": [],
+  "performance": [],
+  "websites": [
+    {
+      "domain": "bilibili.com",
+      "result": "video route opened in same WebView",
+      "status": 200,
+      "listingState": {
+        "challenge": false,
+        "links": 86,
+        "players": 1,
+        "signIn": false
+      },
+      "path": "video",
+      "newWindowRequests": 1,
+      "pinned": true
+    },
+    {
+      "domain": "douyin.com",
+      "result": "no visible video link",
+      "status": 200,
+      "listingState": {
+        "challenge": true,
+        "links": 14,
+        "players": 0,
+        "signIn": false
+      },
+      "path": "search",
+      "newWindowRequests": 0,
+      "pinned": true
+    },
+    {
+      "domain": "youtube.com",
+      "result": "video route opened in same WebView",
+      "status": 200,
+      "listingState": {
+        "challenge": false,
+        "links": 64,
+        "players": 0,
+        "signIn": false
+      },
+      "path": "watch",
+      "newWindowRequests": 0,
+      "pinned": true
+    },
+    {
+      "domain": "douyin.com",
+      "result": "local target=_blank link reached public video URL in same WebView",
+      "pinned": true
+    }
+  ]
+}

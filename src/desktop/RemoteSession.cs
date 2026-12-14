@@ -94,7 +94,23 @@ internal sealed class RemoteSession : IDisposable
             frame.FrameCreated += (_, child) => AttachFrame(child.Frame);
         }
         c.FrameCreated += (_, e) => AttachFrame(e.Frame);
-        c.NewWindowRequested += (_, e) => { e.Handled = true; if (!e.IsUserInitiated || !Preferences.WebUrl(e.Uri)) return; var url = e.Uri; view.BeginInvoke(() => { if (!blocked && confirm("openPopup", new Uri(url).Host)) OpenExternal(url); }); };
+        c.NewWindowRequested += (_, e) =>
+        {
+            // A link targeting another tab belongs to this browsing session. Never
+            // hand a site-supplied popup to ShellExecute, even on a user gesture.
+            e.Handled = true;
+            if (!e.IsUserInitiated || blocked || disposed || closingPrivatePage || !Preferences.WebUrl(e.Uri))
+                return;
+            var target = e.Uri;
+            var source = c.Source;
+            var requestEpoch = epoch;
+            view.BeginInvoke(() =>
+            {
+                if (disposed || blocked || closingPrivatePage || epoch != requestEpoch || c.Source != source)
+                    return;
+                Navigate(target);
+            });
+        };
         c.LaunchingExternalUriScheme += (_, e) => { e.Cancel = true; if (e.IsUserInitiated && Uri.TryCreate(e.Uri, UriKind.Absolute, out var u) && u.Scheme is "mailto" or "tel") view.BeginInvoke(() => { if (!blocked && confirm("externalProtocol", u.Scheme)) OpenExternal(u.AbsoluteUri); }); };
         c.DownloadStarting += (_, e) =>
         {

@@ -435,10 +435,6 @@
     "允许打开此系统协议？",
     "Open this system protocol?"
   ],
-  "openPopup": [
-    "在默认浏览器打开弹出页面？",
-    "Open this popup in the default browser?"
-  ],
   "permission": [
     "允许该站点使用这项权限？",
     "Allow this permission for the site?"

@@ -26,12 +26,12 @@ function Run-Wizard([string]$binary,[string[]]$flags) {
 }
 # Upgrade the checksum-pinned public installer on the disposable runner.
 $previousFile=Join-Path $qa 'published-setup.exe'
-$previousUrl='https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.1.0/cyberloafing-0.1.0-windows-x64-setup.exe'
+$previousUrl='https://github.com/WeiGaoyu/cyberloafing/releases/download/v0.2.0/cyberloafing-0.2.0-windows-x64-setup.exe'
 Invoke-WebRequest -Uri $previousUrl -OutFile $previousFile -MaximumRetryCount 3
-if((Get-FileHash -LiteralPath $previousFile -Algorithm SHA256).Hash -ne '71CB72D7898F20BBF123D34F558801E954FA75500305E554B8E211CCCC3A4231'){throw 'Published upgrade fixture digest mismatch.'}
+if((Get-FileHash -LiteralPath $previousFile -Algorithm SHA256).Hash -ne '1011B3ECCE76989A800F8739973212D105F3A979E2CC1D1F68F57AD10C62B645'){throw 'Published upgrade fixture digest mismatch.'}
 $oldTarget=Join-Path $qa 'First install'
 Run-Wizard $previousFile @('/VERYSILENT','/SUPPRESSMSGBOXES','/NORESTART','/TASKS="!desktopicon,!startmenu"',('/DIR="'+$oldTarget+'"'),('/LOG="'+(Join-Path $qa 'prior.log')+'"'))
-if((Get-ItemProperty -LiteralPath $registry).DisplayVersion -notmatch '0\.1'){throw 'Prior installation registration was not created.'}
+if((Get-ItemProperty -LiteralPath $registry).DisplayVersion -notmatch '0\.2'){throw 'Prior installation registration was not created.'}
 $workspace=[IO.Directory]::CreateDirectory((Join-Path $data 'workspace')).FullName
 $fixtureDraft=Join-Path $workspace 'drafts.json'
 $draftText='{"workbench.v1.document":"{\"version\":1,\"data\":{\"doc\":{\"type\":\"doc\",\"content\":[{\"type\":\"paragraph\",\"content\":[{\"type\":\"text\",\"text\":\"Meet the desk fish\"}]}]}}}"}'

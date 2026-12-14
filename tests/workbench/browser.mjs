@@ -230,6 +230,67 @@ test('ribbon, workbook title, speaker notes and Explorer operate on the live dra
   await page.getByRole('button',{name:'Search current file'}).click();
   assert.equal(await page.getByRole('textbox',{name:'Search text'}).isVisible(),true);
 });
+test('workbook upgrades single sheets, keeps worksheets independent and restores active sheet', async () => {
+  await open('sheet');
+  await page.evaluate(() => localStorage.setItem('workbench.v1.sheet',JSON.stringify({
+    version:1, data:{name:'Survey',rows:28,cols:10,cells:{A1:{v:'7'}},widths:{},heights:{},anchor:[0,0]}
+  })));
+  await open('sheet');
+  const cell=page.locator('[data-id=A1]');
+  assert.equal(await cell.innerText(),'7');
+  await page.getByRole('button',{name:'AutoSum',exact:true}).click();
+  assert.equal(await page.locator('[data-id=A2]').innerText(),'7');
+  await page.getByRole('button',{name:'New worksheet'}).click();
+  assert.equal(await cell.innerText(),'');
+  const formula=page.locator('.wb-expression');
+  await formula.fill('=6*7');
+  await page.getByRole('button',{name:'Enter value'}).click();
+  assert.equal(await cell.innerText(),'42');
+  await formula.fill('99');
+  await page.getByRole('button',{name:'Cancel',exact:true}).click();
+  assert.equal(await cell.innerText(),'42');
+  await page.getByRole('button',{name:'Survey',exact:true}).click();
+  assert.equal(await cell.innerText(),'7');
+  await remount('document');
+  await remount('sheet');
+  assert.equal(await cell.innerText(),'7');
+  await page.getByRole('button',{name:'Sheet2',exact:true}).click();
+  assert.equal(await cell.innerText(),'42');
+});
+test('live ribbon groups collapse and reopen across window sizes in both languages', async () => {
+  for (const lang of ['zh-CN','en-US']) {
+    for (const kind of ['document','sheet','slides']) {
+      await open(kind,lang);
+      for (const width of [1520,900,706,546,360]) {
+        await page.setViewportSize({width,height:width<500?350:610});
+        const state = await page.locator('.wb-toolbar').evaluate(node =>
+          ({extra:node.scrollWidth-node.clientWidth, height:document.querySelector('.wb-stage').clientHeight}));
+        assert.ok(state.height>80,JSON.stringify(state));
+        if (width>=546) assert.ok(state.extra<=1,kind+' '+lang+' '+width+' overflow '+state.extra);
+      }
+      const group=page.locator('.wb-compact').first();
+      await group.click();
+      assert.equal(await page.locator('.wb-group-row:popover-open').count(),1);
+      await page.keyboard.press('Escape');
+      await page.setViewportSize({width:1200,height:720});
+      await page.locator('.wb-group-row').first().waitFor({state:'visible'});
+    }
+  }
+  await open('document');
+  await page.locator('.ProseMirror').click();
+  await page.keyboard.press('Control+a');
+  await page.getByLabel('Font size',{exact:true}).selectOption('18');
+  assert.match(await page.locator('.ProseMirror').innerHTML(),/font-size: 18pt/);
+  await page.getByRole('button',{name:'Collapse ribbon'}).click();
+  assert.equal(await page.locator('.wb-toolbar').isVisible(),false);
+  await page.getByRole('button',{name:'Expand ribbon'}).click();
+  await remount('slides');
+  await page.getByRole('button',{name:'View',exact:true}).click();
+  await page.getByRole('button',{name:'Thumbnails'}).click();
+  assert.equal(await page.locator('.wb-slides-rail').isVisible(),false);
+  await page.locator('.wb-scale').press('ArrowRight');
+  assert.equal(await page.locator('.wb-zoom-value').innerText(),'105%');
+});
 test('four editors fit a 360×240 workspace and keep all tools reachable offline', async () => {
   await page.setViewportSize({ width: 360, height: 240 });
   for (const kind of ['document', 'sheet', 'slides', 'code']) {

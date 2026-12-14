@@ -22,6 +22,12 @@ import {
   button,
   select,
   ribbonGroup,
+  row,
+  stack,
+  tool,
+  fontStyle,
+  fontPicker,
+  alignTools,
   searchBar,
   setPressed,
   hotkey,
@@ -88,6 +94,22 @@ const schema = new Schema({
     },
   },
   marks: {
+    underline: { parseDOM: [{ tag: "u" }], toDOM: () => ["u", 0] },
+    strike: { parseDOM: [{ tag: "s" }], toDOM: () => ["s", 0] },
+    type: {
+      attrs: { family: { default: null }, size: { default: null } },
+      toDOM(mark) {
+        const { fontFamily, fontSize } = fontStyle(
+          mark.attrs.family,
+          mark.attrs.size,
+        );
+        return [
+          "span",
+          { style: "font-family:" + fontFamily + ";font-size:" + fontSize },
+          0,
+        ];
+      },
+    },
     strong: {
       parseDOM: [
         { tag: "strong" },
@@ -243,15 +265,102 @@ export function create({ toolbar, main, caption, tr, draft, lang, onTitle }) {
     },
   });
   main.prepend(finder.row);
-  toolbar.append(
-    ribbonGroup(tr("fontGroup"), style, bold, italic),
-    ribbonGroup(tr("paraGroup"), list, order, alignmentSelect),
+  const underline = cmd("underline", "U", toggleMark(schema.marks.underline));
+  underline.style.textDecoration = "underline";
+  const strike = cmd("strike", "abc", toggleMark(schema.marks.strike));
+  strike.style.textDecoration = "line-through";
+  const type = schema.marks.type;
+  const fonts = fontPicker(tr, (changes) => {
+    const { state } = view,
+      { from, to, empty, $from } = state.selection;
+    const tx = state.tr;
+    if (empty) {
+      const prior = type.isInSet(state.storedMarks || $from.marks());
+      tx.addStoredMark(type.create({ ...prior?.attrs, ...changes }));
+    } else {
+      state.doc.nodesBetween(from, to, (node, pos) => {
+        if (!node.isText) return;
+        const mark = type.create({
+          ...type.isInSet(node.marks)?.attrs,
+          ...changes,
+        });
+        tx.addMark(
+          Math.max(from, pos),
+          Math.min(to, pos + node.nodeSize),
+          mark,
+        );
+      });
+    }
+    view.dispatch(tx);
+    view.focus();
+  });
+  const clear = tool(tr("clearStyle"), "erase", () => {
+    const {
+      tr: tx,
+      selection: { from, to, empty },
+    } = view.state;
+    view.dispatch(empty ? tx.setStoredMarks([]) : tx.removeMark(from, to));
+    view.focus();
+  });
+  const justify = alignTools(tr, (value) => run(align(value)));
+  const gallery = ["paragraph", "h1", "h2"].map((key, i) => {
+    const b = button(tr(key), null, () => {
+      style.value = i ? String(i) : "p";
+      style.dispatchEvent(new Event("change"));
+    });
+    b.classList.add("wb-sample");
+    b.prepend(el("span", "", "AaBbCc"));
+    return b;
+  });
+  const insert = (value) => {
+    view.dispatch(view.state.tr.insertText(value).scrollIntoView());
+    view.focus();
+  };
+  const insertTools = [
     ribbonGroup(
-      tr("editGroup"),
-      back,
-      forward,
-      button(tr("find"), "⌕", finder.open),
+      tr("dateTime"),
+      tool(
+        tr("insertDate"),
+        "date",
+        () => insert(new Date().toLocaleDateString(lang)),
+        true,
+      ),
+      tool(
+        tr("insertTime"),
+        "clock",
+        () => insert(new Date().toLocaleTimeString(lang)),
+        true,
+      ),
     ),
+    ribbonGroup(
+      tr("symbols"),
+      ...["✓", "○", "→", "※", "★", "—"].map((value) =>
+        button(value, value, () => insert(value)),
+      ),
+    ),
+    ribbonGroup(
+      tr("paraGroup"),
+      button(tr("lineBreak"), null, () => {
+        view.dispatch(
+          view.state.tr
+            .replaceSelectionWith(schema.nodes.hard_break.create())
+            .scrollIntoView(),
+        );
+        view.focus();
+      }),
+    ),
+  ];
+  toolbar.append(
+    ribbonGroup(
+      tr("font"),
+      stack(fonts.controls, row(bold, italic, underline, strike, clear)),
+    ),
+    ribbonGroup(
+      tr("paraGroup"),
+      stack(row(list, order, alignmentSelect), row(...justify.buttons)),
+    ),
+    ribbonGroup(tr("styles"), style, ...gallery),
+    ribbonGroup(tr("editGroup"), tool(tr("find"), "find", finder.open, true)),
   );
   const item = schema.nodes.list_item;
   const plugins = [
@@ -262,6 +371,7 @@ export function create({ toolbar, main, caption, tr, draft, lang, onTitle }) {
       "Shift-Mod-z": redo,
       "Mod-b": toggleMark(schema.marks.strong),
       "Mod-i": toggleMark(schema.marks.em),
+      "Mod-u": toggleMark(schema.marks.underline),
       Enter: splitListItem(item),
       "Mod-]": sinkListItem(item),
       "Mod-[": liftListItem(item),
@@ -324,6 +434,11 @@ export function create({ toolbar, main, caption, tr, draft, lang, onTitle }) {
       italic,
       marks.some((m) => m.type === schema.marks.em),
     );
+    setPressed(underline, schema.marks.underline.isInSet(marks));
+    setPressed(strike, schema.marks.strike.isInSet(marks));
+    fonts.update(type.isInSet(marks)?.attrs);
+    justify.update(alignmentSelect.value);
+    gallery.forEach((b, i) => setPressed(b, i === style.selectedIndex));
     const ancestors = [];
     for (let i = 0; i <= state.selection.$from.depth; i++)
       ancestors.push(state.selection.$from.node(i).type);
@@ -343,6 +458,8 @@ export function create({ toolbar, main, caption, tr, draft, lang, onTitle }) {
   }
   update();
   return {
+    quick: [back, forward],
+    tabs: [[tr("insertGroup"), insertTools]],
     dispose() {
       view.destroy();
     },

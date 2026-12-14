@@ -11,8 +11,7 @@ internal sealed class WebFlowFixture
 {
     internal string Path { get; } = "/web-check-" + Guid.NewGuid().ToString("N") + "/";
     internal static readonly byte[] Note = Encoding.UTF8.GetBytes("River field notes\nDecember survey of the north quay.\n");
-    int refused, allowed, acknowledged, toolbar;
-    internal int Refused => Volatile.Read(ref refused);
+    int allowed, acknowledged, toolbar;
     internal int Allowed => Volatile.Read(ref allowed);
     internal int Acknowledged => Volatile.Read(ref acknowledged);
     internal int Toolbar => Volatile.Read(ref toolbar);
@@ -28,14 +27,11 @@ internal sealed class WebFlowFixture
                 return (Encoding.UTF8.GetBytes("""
                     <!doctype html><html lang="en"><meta charset="utf-8"><meta name="referrer" content="no-referrer">
                     <title>River field notes · local test</title><h1>River field notes</h1>
-                    <p><a id="refuse" href="refused" target="_blank" rel="noopener">Open catalogue</a></p>
+                    <p><button id="open" onclick="window.open('allowed','_blank')">Open catalogue</button></p>
                     <p><a id="allow" href="allowed" target="_blank" rel="noopener">Open article</a></p>
                     <p><a id="download" href="notes" download="river-notes.txt">Download today's notes</a></p>
                     <script>if (!window.chrome?.webview) fetch('toolbar-receipt', {cache:'no-store',credentials:'omit'}).then(() => setTimeout(() => window.close(), 450));</script>
                     """), html);
-            case "refused":
-                Interlocked.Increment(ref refused);
-                return (Encoding.UTF8.GetBytes("<title>Local catalogue</title>"), html);
             case "allowed":
                 Interlocked.Increment(ref allowed);
                 return (Encoding.UTF8.GetBytes("""
@@ -78,20 +74,28 @@ internal sealed partial class Driver
         var downloads = new List<CoreWebView2DownloadOperation>();
         core.DownloadStarting += (_, e) => downloads.Add(e.DownloadOperation);
 
-        await Case("user popup declined in the native prompt, external destination never requested", async () =>
+        foreach (var selector in new[] { "#allow", "#open" })
         {
-            await ClickDialog("#refuse", 7, null);
-            await Task.Delay(1300);
-            if (selections.Count != 1 || !selections[0] || server.Actions.Refused != 0 || core.Source != workflow)
-                throw new InvalidOperationException("declining popup changed navigation or contacted its destination");
-        });
-        await Case("user popup approved, registered system browser renders a one-time loopback page", async () =>
-        {
-            await ClickDialog("#allow", 6, null);
-            await Wait(() => Task.FromResult(server.Actions.Acknowledged > 0), "page execution receipt from external browser", 22000);
-            if (selections.Count != 2 || !selections[1] || server.Actions.Allowed < 1 || server.Actions.Refused != 0 || core.Source != workflow)
-                throw new InvalidOperationException("external receipt or original WebView navigation mismatch");
-        });
+            await Case(selector + " opens in the current WebView and Back returns to the original page", async () =>
+            {
+                var count = selections.Count;
+                await Click(selector, shell.site);
+                await Wait(() => Task.FromResult(core.Source == new Uri(new Uri(workflow), "allowed").AbsoluteUri && core.CanGoBack),
+                    "internal destination");
+                if (selections.Count != count + 1 || !selections[^1] || server.Actions.Acknowledged != 0 ||
+                    (GetWindowLong(shell.Handle, -20) & 8) == 0)
+                    throw new InvalidOperationException("popup ownership, external launch or topmost mismatch");
+                using var overlapping = new Form { StartPosition = FormStartPosition.Manual, Bounds = shell.Bounds, ShowInTaskbar = false };
+                overlapping.Show();
+                await Task.Delay(150);
+                var point = shell.PointToScreen(new Point(52, 160));
+                if (GetAncestor(WindowFromPoint(point), 2) != shell.Handle)
+                    throw new InvalidOperationException("An ordinary window covered the pinned player");
+                overlapping.Close();
+                shell.remote.Action("back");
+                await Until("!!document.getElementById('download')", "back to local page", shell.site);
+            });
+        }
         await Case("native Save As cancellation stops the download without a saved file", async () =>
         {
             await ClickDialog("#download", 2, null);
@@ -129,7 +133,6 @@ internal sealed partial class Driver
         });
         metadata["browserReceipt"] = new
         {
-            deniedDestinationRequests = server.Actions.Refused,
             allowedDestinationRequests = server.Actions.Allowed,
             externalPageReceipts = server.Actions.Acknowledged,
             toolbarReceipts = server.Actions.Toolbar,
@@ -146,7 +149,6 @@ internal sealed partial class Driver
     [DllImport("user32.dll")] static extern int GetDlgCtrlID(IntPtr hwnd);
     [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr hwnd);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetClassName(IntPtr hwnd, StringBuilder value, int capacity);
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern int GetWindowText(IntPtr hwnd, StringBuilder value, int capacity);
     delegate bool WindowVisitor(IntPtr window, IntPtr state);
     [DllImport("user32.dll")] static extern bool EnumChildWindows(IntPtr hwnd, WindowVisitor visitor, IntPtr state);
     [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr SendMessageTimeout(IntPtr window, uint message, IntPtr wParam, string value, uint flags, uint timeout, out IntPtr result);
@@ -166,7 +168,6 @@ internal sealed partial class Driver
     async Task ClickDialog(string selector, int buttonId, string? selectedPath)
     {
         var owner = shell.Handle;
-        string prompt = Catalog.Text(shell.data.P.Language, "openPopup");
         using var stop = new CancellationTokenSource(TimeSpan.FromSeconds(12));
         var action = Task.Run(async () =>
         {
@@ -182,17 +183,6 @@ internal sealed partial class Driver
                         var button = GetDlgItem(dialog, buttonId);
                         if (button != IntPtr.Zero && IsWindowVisible(button))
                         {
-                            if (buttonId is 6 or 7)
-                            {
-                                bool matches = Children(dialog).Where(h => WindowClass(h) == "Static").Any(h =>
-                                {
-                                    var text = new StringBuilder(512);
-                                    GetWindowText(h, text, text.Capacity);
-                                    return text.ToString().Contains(prompt) && text.ToString().Contains("127.0.0.1");
-                                });
-                                if (!matches)
-                                    throw new InvalidOperationException("popup prompt did not name the expected host");
-                            }
                             if (selectedPath != null)
                             {
                                 var controls = Children(dialog);
@@ -234,7 +224,7 @@ internal sealed partial class Driver
             var dialog = GetLastActivePopup(owner);
             if (dialog != owner && WindowClass(dialog) == "#32770" && GetWindow(dialog, 4) == owner)
             {
-                var dismiss = GetDlgItem(dialog, buttonId is 6 or 7 ? 7 : 2);
+                var dismiss = GetDlgItem(dialog, 2);
                 if (action.IsFaulted && dismiss != IntPtr.Zero)
                     PostMessage(dismiss, 0x00F5, IntPtr.Zero, IntPtr.Zero);
             }

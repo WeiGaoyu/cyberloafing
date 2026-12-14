@@ -673,6 +673,7 @@ async function render(msg) {
   old?.dispose?.();
   page = msg.page;
   document.body.dataset.page = page;
+  document.body.classList.remove("showAppBar");
   route = msg;
   document.body.classList.toggle("autoWorkspace", !!msg.cover);
   nav();
@@ -688,7 +689,24 @@ async function render(msg) {
       const tools = el(
         "div",
         { class: "toolbar workspaceTitle", "data-kind": page },
-        el("span", { class: "workspaceMark" }, icon(page)),
+        page === "code" || msg.cover
+          ? el("span", { class: "workspaceMark" }, icon(page))
+          : button(
+              t("contentMenu"),
+              () => {
+                const shown = document.body.classList.toggle("showAppBar");
+                tools
+                  .querySelector(".workspaceMark")
+                  .setAttribute("aria-expanded", String(shown));
+              },
+              {
+                class: "workspaceMark",
+                icon: "content",
+                only: true,
+                attrs: { "aria-expanded": "false" },
+              },
+            ),
+        page === "code" ? null : el("div", { class: "wb-quick" }),
         select(
           editors.map((k) => [k, t(k)]),
           page,
@@ -722,6 +740,7 @@ async function render(msg) {
         t,
         storage: isEditor ? drafts : storage,
         notify,
+        quickAccess: main.querySelector(".wb-quick"),
         onTitle: (title) => {
           const name = document.querySelector("#workFileName");
           if (name) {

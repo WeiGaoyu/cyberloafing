@@ -1,11 +1,12 @@
 # Windows 网页导航验收 / Windows navigation checks
 
-2026-12-08，Windows 10 x64 build 19045、WebView2 Evergreen 158.0.4370.61、测试窗体 144 DPI。测试在隔离 Profile 中启动生产 `Shell`，通过它的工具栏访问两个本机 HTTP 服务。A 和 B 分别绑定 127.0.0.1 和 127.0.0.2。每次访问的页面包含服务端序号，测试用它区分页面刷新与旧内容。 [机器输出](../tests/navigation/evidence.json) · [测试项目](../tests/navigation/Desktop.Navigation.csproj)
+2026-12-14，Windows 10 x64 build 19045、WebView2 Evergreen 158.0.4370.61、测试窗体 144 DPI。测试在隔离 Profile 中启动生产 `Shell`，通过它的工具栏访问两个本机 HTTP 服务。A 和 B 分别绑定 127.0.0.1 和 127.0.0.2。每次访问的页面包含服务端序号，测试用它区分页面刷新与旧内容。 [机器输出](../tests/navigation/evidence.json) · [测试项目](../tests/navigation/Desktop.Navigation.csproj)
 
 | 实际操作 | 观察 |
 | --- | --- |
 | 查看站点下拉框，在设置中新增 A、B，设 A 为默认 | 下拉列表包含哔哩哔哩、抖音、YouTube 和两个自定义站点。选择不同站点会加载对应的本地页面。 |
 | 在 A 的地址栏输入 B，等待 450 毫秒，再按 Enter | 等待期间两个服务均无新增页面请求，网页仍为 A。按 Enter 后 B 收到请求。 |
+| 点击新标签链接和触发 window.open 的按钮 | 两次都由同一个 WebView2 接管。地址栏包含原查询参数和片段，后退回到 A，关闭的置顶选项保持关闭。 |
 | 从 B 后退、前进、刷新 | 网页依次显示 A、B。刷新后的 B 带有新的服务端序号。 |
 | 向外部 WebView2 的页面发送双轴滚轮输入 | 页面实际向右滚动 280 CSS 像素，向下滚动 420 CSS 像素。 |
 | 将 A 设为 125%、页面固定宽度 1400，切换至 B 再返回 | A 的 WebView2 宽 2100 设备像素，B 使用 100% 和自适应宽度 878 设备像素。返回 A 后恢复其设置。 |

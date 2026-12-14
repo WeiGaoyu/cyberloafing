@@ -65,7 +65,7 @@ internal sealed partial class Driver
     {
         var v = target ?? shell.ui;
         var q = JsonSerializer.Serialize(selector);
-        var pos = await Js(v, "(()=>{const a=document.querySelector(" + q + ");if(!a)return null;a.scrollIntoView({block:'nearest'});const r=a.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2}})()");
+        var pos = await Js(v, "(()=>{const a=document.querySelector(" + q + ");if(!a)return null;a.scrollIntoView({block:'nearest'});const r=a.getBoundingClientRect();return {x:(Math.max(0,r.left)+Math.min(innerWidth,r.right))/2,y:(Math.max(0,r.top)+Math.min(innerHeight,r.bottom))/2}})()");
         if (pos.ValueKind != JsonValueKind.Object)
             throw new InvalidOperationException("Missing control " + selector);
         double x = pos.GetProperty("x").GetDouble(), y = pos.GetProperty("y").GetDouble();
@@ -136,12 +136,12 @@ internal sealed partial class Driver
         catch (Exception e) { failures++; var reason = e.Message.Replace(shell.data.Root, "<isolated profile>"); checks.Add(new { name, status = "fail", reason, ms = clock.ElapsedMilliseconds }); Console.WriteLine("FAIL " + name + " " + reason); }
     }
     void Save(string name, object value) => File.WriteAllText(Path.Combine(output, name), JsonSerializer.Serialize(value, json));
-    async Task Capture(string name, bool withToast = false)
+    async Task Capture(string name, bool withToast = false, bool currentSize = false)
     {
         var screen = Screen.PrimaryScreen!.WorkingArea;
         int w = Math.Min(900, screen.Width - 40), h = Math.Min(660, screen.Height - 40);
         var target = new Rectangle(screen.X + (screen.Width - w) / 2, screen.Y + (screen.Height - h) / 2, w, h);
-        if (shell.Bounds != target)
+        if (!currentSize && shell.Bounds != target)
         {
             shell.Bounds = target;
             await Task.Delay(420);
@@ -213,6 +213,18 @@ internal sealed partial class Driver
             if (mode == "warm")
             {
                 await Case("reopened document draft", async () => { await Go("document", ".ProseMirror"); await Until("document.querySelector('.ProseMirror').innerText.includes('河岸观察记录')", "stored draft on relaunch"); });
+            }
+            else if (mode == "links")
+            {
+                await VideoLinks();
+            }
+            else if (mode == "latency")
+            {
+                await Case("pointer exit to native hide", HideLatency);
+            }
+            else if (mode == "office")
+            {
+                await OfficeLayouts();
             }
             else if (mode == "sites")
             {
